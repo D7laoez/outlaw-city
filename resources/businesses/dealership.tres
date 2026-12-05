@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BusinessSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/business_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "dealership"
+display_name = "Novara Motors"
+category = "dealer"
+district = "downtown"
+price = 60000
+base_income = 3200
+daily_expense = 900
+upgrade_cost = 42000
+max_level = 5
+employees = 6
+position = Vector3(1275.0, 0, 1000.0)
+description = "A glass showroom on the core strip. Status and margin."

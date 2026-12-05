@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BusinessSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/business_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "convenience"
+display_name = "Corner Market"
+category = "retail"
+district = "residential"
+price = 15000
+base_income = 800
+daily_expense = 300
+upgrade_cost = 10000
+max_level = 5
+employees = 2
+position = Vector3(900.0, 0, 1850.0)
+description = "A neighborhood store. Small tickets, constant traffic."

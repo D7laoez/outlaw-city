@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "wagon"
+display_name = "Meridian T"
+klass = "wagon"
+price = 20000
+mass = 1550.0
+engine_power = 150.0
+top_speed_kmh = 218.0
+gears = 6
+grip = 0.94
+steering_degrees = 33.0
+brake_force = 22.0
+drivetrain = "awd"
+body_size = Vector3(1.900, 0.780, 4.850)
+cabin_size = Vector3(1.720, 0.620, 2.600)
+wheel_radius = 0.35
+ride_height = 0.30
+colors = Array[Color]([Color(0.340, 0.360, 0.380, 1), Color(0.560, 0.480, 0.380, 1), Color(0.200, 0.300, 0.240, 1), Color(0.660, 0.660, 0.640, 1)])
+description = "All-wheel-drive estate. Grip over drama."

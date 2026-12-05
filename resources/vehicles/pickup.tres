@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "pickup"
+display_name = "Haulmaster 5"
+klass = "pickup"
+price = 22000
+mass = 1950.0
+engine_power = 170.0
+top_speed_kmh = 190.0
+gears = 6
+grip = 0.84
+steering_degrees = 34.0
+brake_force = 22.0
+drivetrain = "rwd"
+body_size = Vector3(2.050, 1.000, 5.250)
+cabin_size = Vector3(1.850, 0.780, 1.650)
+wheel_radius = 0.44
+ride_height = 0.42
+colors = Array[Color]([Color(0.240, 0.270, 0.300, 1), Color(0.580, 0.480, 0.320, 1), Color(0.400, 0.160, 0.100, 1), Color(0.300, 0.360, 0.300, 1)])
+description = "A working pickup. Slow to turn, impossible to impress."

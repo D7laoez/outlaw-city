@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BusinessSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/business_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "restaurant"
+display_name = "Skyline Kitchen"
+category = "food"
+district = "downtown"
+price = 22000
+base_income = 1200
+daily_expense = 520
+upgrade_cost = 15000
+max_level = 5
+employees = 8
+position = Vector3(1400.0, 0, 1125.0)
+description = "Rooftop dining with a waitlist and a very good accountant."

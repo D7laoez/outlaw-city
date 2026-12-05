@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "hyper"
+display_name = "Apex Zero"
+klass = "hyper"
+price = 320000
+mass = 1250.0
+engine_power = 620.0
+top_speed_kmh = 380.0
+gears = 7
+grip = 1.18
+steering_degrees = 28.0
+brake_force = 32.0
+drivetrain = "awd"
+body_size = Vector3(2.020, 0.560, 4.700)
+cabin_size = Vector3(1.400, 0.400, 1.600)
+wheel_radius = 0.34
+ride_height = 0.20
+colors = Array[Color]([Color(0.900, 0.900, 0.920, 1), Color(0.040, 0.040, 0.050, 1), Color(0.100, 0.320, 0.660, 1), Color(0.780, 0.220, 0.060, 1)])
+description = "A street-legal prototype. The top of the ladder."

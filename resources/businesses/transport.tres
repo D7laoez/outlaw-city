@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BusinessSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/business_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "transport"
+display_name = "Novara Freight"
+category = "transport"
+district = "harbor"
+price = 55000
+base_income = 3000
+daily_expense = 1150
+upgrade_cost = 36000
+max_level = 5
+employees = 7
+position = Vector3(2200.0, 0, 2050.0)
+description = "Containers in, invoices out. Real volume, real risk."

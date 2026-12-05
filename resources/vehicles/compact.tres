@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "compact"
+display_name = "Vesper Hatch"
+klass = "compact"
+price = 8000
+mass = 1150.0
+engine_power = 90.0
+top_speed_kmh = 180.0
+gears = 5
+grip = 1.00
+steering_degrees = 34.0
+brake_force = 18.0
+drivetrain = "fwd"
+body_size = Vector3(1.820, 0.720, 4.050)
+cabin_size = Vector3(1.550, 0.520, 1.850)
+wheel_radius = 0.32
+ride_height = 0.26
+colors = Array[Color]([Color(0.720, 0.730, 0.750, 1), Color(0.090, 0.090, 0.110, 1), Color(0.620, 0.130, 0.100, 1), Color(0.160, 0.310, 0.550, 1)])
+description = "A light hatchback. Cheap to run, easy to throw around."

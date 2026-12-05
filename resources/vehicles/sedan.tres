@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "sedan"
+display_name = "Mercer 400"
+klass = "sedan"
+price = 14000
+mass = 1450.0
+engine_power = 130.0
+top_speed_kmh = 215.0
+gears = 6
+grip = 0.96
+steering_degrees = 32.0
+brake_force = 21.0
+drivetrain = "rwd"
+body_size = Vector3(1.880, 0.700, 4.750)
+cabin_size = Vector3(1.620, 0.550, 2.200)
+wheel_radius = 0.34
+ride_height = 0.28
+colors = Array[Color]([Color(0.180, 0.190, 0.220, 1), Color(0.660, 0.660, 0.680, 1), Color(0.420, 0.120, 0.120, 1), Color(0.220, 0.300, 0.380, 1)])
+description = "A steady executive sedan. Quiet money."

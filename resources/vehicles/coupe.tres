@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "coupe"
+display_name = "Nyx Coupe"
+klass = "coupe"
+price = 42000
+mass = 1420.0
+engine_power = 240.0
+top_speed_kmh = 262.0
+gears = 6
+grip = 1.02
+steering_degrees = 31.0
+brake_force = 25.0
+drivetrain = "rwd"
+body_size = Vector3(1.860, 0.640, 4.350)
+cabin_size = Vector3(1.500, 0.460, 1.750)
+wheel_radius = 0.33
+ride_height = 0.25
+colors = Array[Color]([Color(0.100, 0.120, 0.160, 1), Color(0.760, 0.740, 0.700, 1), Color(0.500, 0.100, 0.140, 1), Color(0.240, 0.260, 0.340, 1)])
+description = "Sharper than the sedan, calmer than the sports car."

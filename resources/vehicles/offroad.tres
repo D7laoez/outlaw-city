@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "offroad"
+display_name = "Trailjack"
+klass = "offroad"
+price = 28000
+mass = 1850.0
+engine_power = 190.0
+top_speed_kmh = 185.0
+gears = 6
+grip = 0.94
+steering_degrees = 36.0
+brake_force = 21.0
+drivetrain = "awd"
+body_size = Vector3(1.960, 1.050, 4.200)
+cabin_size = Vector3(1.750, 0.720, 1.950)
+wheel_radius = 0.46
+ride_height = 0.46
+colors = Array[Color]([Color(0.280, 0.340, 0.220, 1), Color(0.620, 0.540, 0.340, 1), Color(0.160, 0.200, 0.160, 1), Color(0.440, 0.400, 0.300, 1)])
+description = "Short wheelbase, long travel. Built for broken pavement."

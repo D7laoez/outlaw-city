@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "super"
+display_name = "Vanta S"
+klass = "super"
+price = 145000
+mass = 1300.0
+engine_power = 480.0
+top_speed_kmh = 340.0
+gears = 7
+grip = 1.12
+steering_degrees = 29.0
+brake_force = 30.0
+drivetrain = "awd"
+body_size = Vector3(1.980, 0.600, 4.600)
+cabin_size = Vector3(1.450, 0.420, 1.700)
+wheel_radius = 0.34
+ride_height = 0.22
+colors = Array[Color]([Color(0.050, 0.050, 0.060, 1), Color(0.860, 0.600, 0.060, 1), Color(0.450, 0.050, 0.080, 1), Color(0.800, 0.820, 0.850, 1)])
+description = "Wedge-shaped, all-wheel drive, brutally quick."

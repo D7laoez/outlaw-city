@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "sports"
+display_name = "Kestrel R"
+klass = "sports"
+price = 58000
+mass = 1380.0
+engine_power = 320.0
+top_speed_kmh = 292.0
+gears = 6
+grip = 1.06
+steering_degrees = 30.0
+brake_force = 26.0
+drivetrain = "rwd"
+body_size = Vector3(1.900, 0.660, 4.450)
+cabin_size = Vector3(1.480, 0.460, 1.800)
+wheel_radius = 0.33
+ride_height = 0.24
+colors = Array[Color]([Color(0.700, 0.090, 0.060, 1), Color(0.940, 0.940, 0.950, 1), Color(0.100, 0.160, 0.420, 1), Color(0.120, 0.120, 0.130, 1)])
+description = "A precise rear-drive sports coupe. Rewards clean lines."

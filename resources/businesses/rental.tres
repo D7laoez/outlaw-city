@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BusinessSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/business_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "rental"
+display_name = "Harbor Lofts"
+category = "rental"
+district = "harbor"
+price = 40000
+base_income = 2400
+daily_expense = 620
+upgrade_cost = 28000
+max_level = 5
+employees = 4
+position = Vector3(2100.0, 0, 1300.0)
+description = "Waterfront units. The kind of income that arrives on the first."

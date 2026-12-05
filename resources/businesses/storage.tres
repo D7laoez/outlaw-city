@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BusinessSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/business_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "storage"
+display_name = "SafePark Storage"
+category = "storage"
+district = "industrial"
+price = 20000
+base_income = 1000
+daily_expense = 260
+upgrade_cost = 14000
+max_level = 5
+employees = 2
+position = Vector3(500.0, 0, 1400.0)
+description = "Lockers, cameras and a waiting list of small businesses."

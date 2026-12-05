@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BusinessSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/business_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "repair_shop"
+display_name = "Ironline Repairs"
+category = "repair"
+district = "industrial"
+price = 9000
+base_income = 900
+daily_expense = 250
+upgrade_cost = 7000
+max_level = 5
+employees = 2
+position = Vector3(900.0, 0, 1100.0)
+description = "A working repair bay. Steady money if the lifts stay busy."

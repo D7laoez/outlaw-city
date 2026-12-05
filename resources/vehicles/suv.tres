@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="VehicleSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "suv"
+display_name = "Ridgeback X"
+klass = "suv"
+price = 26000
+mass = 2100.0
+engine_power = 180.0
+top_speed_kmh = 205.0
+gears = 6
+grip = 0.86
+steering_degrees = 33.0
+brake_force = 23.0
+drivetrain = "awd"
+body_size = Vector3(2.000, 1.050, 4.800)
+cabin_size = Vector3(1.780, 0.720, 2.350)
+wheel_radius = 0.42
+ride_height = 0.40
+colors = Array[Color]([Color(0.220, 0.240, 0.260, 1), Color(0.520, 0.480, 0.380, 1), Color(0.100, 0.200, 0.140, 1), Color(0.600, 0.600, 0.620, 1)])
+description = "Heavy, tall, hard to stop. Space for the whole crew."

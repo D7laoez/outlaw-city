@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BusinessSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/economy/business_spec.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "fuel_station"
+display_name = "Nova Fuel"
+category = "fuel"
+district = "suburbs"
+price = 30000
+base_income = 1500
+daily_expense = 700
+upgrade_cost = 21000
+max_level = 5
+employees = 3
+position = Vector3(500.0, 0, 300.0)
+description = "Twenty-four hour pumps on the highway on-ramp."

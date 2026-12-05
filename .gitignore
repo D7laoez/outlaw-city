@@ -1,0 +1,23 @@
+# Godot 4
+.godot/
+.import/
+export.cfg
+export_credentials.cfg
+*.translation
+
+# Build outputs
+build/
+dist/
+*.exe
+*.pck
+*.zip
+*.tpz
+
+# Local tooling
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+.idea/
+*.log
+logs/

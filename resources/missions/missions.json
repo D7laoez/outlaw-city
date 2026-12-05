@@ -1,0 +1,116 @@
+[
+  {
+    "id": "m01_first_shift",
+    "title": "First Shift",
+    "giver": "Rook",
+    "district": "downtown",
+    "summary": "Rook left a key and an address. Check the home garage and get your name on the board.",
+    "dialogue": "You want in? Everyone starts with one car and one favor. Go see the garage.",
+    "auto": true,
+    "prereq": [],
+    "objectives": [{"type": "visit", "target": "starter_garage", "count": 1}],
+    "rewards": {"money": 600, "xp": 200, "rep": {"street": 5}}
+  },
+  {
+    "id": "m02_core_loop",
+    "title": "Core Cred",
+    "giver": "Rook",
+    "district": "downtown",
+    "summary": "Win the Core Loop against the local pack. Nothing buys respect faster than a finish line.",
+    "dialogue": "The Core Loop runs tonight. Win it and people will learn your name.",
+    "auto": true,
+    "prereq": ["m01_first_shift"],
+    "objectives": [{"type": "race_won", "target": "downtown_loop", "count": 1}],
+    "rewards": {"money": 1500, "xp": 400, "rep": {"racing": 10, "street": 5}}
+  },
+  {
+    "id": "m03_ironline",
+    "title": "Ironline",
+    "giver": "Mara Voss",
+    "district": "industrial",
+    "summary": "Mara is selling a repair bay. Buy it and start earning while you sleep.",
+    "dialogue": "A bay with lifts, tools and two mechanics. You bring the money, I bring the keys.",
+    "auto": true,
+    "prereq": ["m02_core_loop"],
+    "objectives": [{"type": "business", "target": "repair_shop", "count": 1}],
+    "rewards": {"money": 2500, "xp": 500, "rep": {"business": 10}}
+  },
+  {
+    "id": "m04_harbor_handoff",
+    "title": "Harbor Handoff",
+    "giver": "Mara Voss",
+    "district": "harbor",
+    "summary": "Meet the freight contact at the harbor terminal and prove the business can move real volume.",
+    "dialogue": "Dock crew works nights. Show up, keep your mouth shut, count the money.",
+    "auto": true,
+    "prereq": ["m03_ironline"],
+    "objectives": [
+      {"type": "visit", "target": "harbor_terminal", "count": 1},
+      {"type": "earn_money", "target": "", "count": 20000}
+    ],
+    "rewards": {"money": 3000, "xp": 600, "rep": {"business": 8, "street": 4}}
+  },
+  {
+    "id": "m05_two_books",
+    "title": "Two Sets of Books",
+    "giver": "Mara Voss",
+    "district": "downtown",
+    "summary": "A single business is a job. Two businesses is an empire. Expand.",
+    "dialogue": "Diversify. When one district slows down, the other keeps paying.",
+    "auto": true,
+    "prereq": ["m04_harbor_handoff"],
+    "objectives": [{"type": "business_count", "target": "", "count": 2}],
+    "rewards": {"money": 5000, "xp": 900, "rep": {"business": 14}}
+  },
+  {
+    "id": "m06_dock_sprint",
+    "title": "Dock Sprint",
+    "giver": "Rook",
+    "district": "harbor",
+    "summary": "The harbor crews run a sprint along the container roads. Beat them on their own asphalt.",
+    "dialogue": "They race heavy and they race dirty. Stay off the walls and you'll have them.",
+    "auto": true,
+    "prereq": ["m02_core_loop"],
+    "objectives": [{"type": "race_won", "target": "harbor_sprint", "count": 1}],
+    "rewards": {"money": 3500, "xp": 700, "rep": {"racing": 16}}
+  },
+  {
+    "id": "m07_hills",
+    "title": "High Ground",
+    "giver": "Dante Reyes",
+    "district": "luxury",
+    "summary": "Dante only races people with a reputation. Win the Hills Circuit and take his seat at the table.",
+    "dialogue": "The Hills don't care how loud your engine is. They care if you finish.",
+    "auto": true,
+    "prereq": ["m06_dock_sprint"],
+    "objectives": [{"type": "race_won", "target": "luxury_circuit", "count": 1}],
+    "rewards": {"money": 6000, "xp": 1100, "rep": {"racing": 22, "street": 6}}
+  },
+  {
+    "id": "m08_three_flags",
+    "title": "Three Flags",
+    "giver": "Dante Reyes",
+    "district": "luxury",
+    "summary": "Three wins across Novara. That is the price of a championship invitation.",
+    "dialogue": "Win three. Not two, not nearly. Three.",
+    "auto": true,
+    "prereq": ["m07_hills"],
+    "objectives": [{"type": "races_won", "target": "", "count": 3}],
+    "rewards": {"money": 8000, "xp": 1400, "rep": {"racing": 25}}
+  },
+  {
+    "id": "m09_penthouse",
+    "title": "The View",
+    "giver": "Dante Reyes",
+    "district": "luxury",
+    "summary": "Buy the Vanta penthouse. Five missions behind you and a key to the top floor.",
+    "dialogue": "You built it from nothing. Now buy the view.",
+    "auto": true,
+    "prereq": ["m08_three_flags"],
+    "objectives": [
+      {"type": "property", "target": "penthouse", "count": 1},
+      {"type": "missions_done", "target": "", "count": 5}
+    ],
+    "rewards": {"money": 15000, "xp": 2500, "rep": {"business": 20, "street": 20}}
+  }
+]
