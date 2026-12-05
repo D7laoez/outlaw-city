@@ -1,6 +1,6 @@
 # TEST REPORT — OUTLAW CITY
 
-Last run: **2026-12-05** (Session 2). Engine: Godot 4.7.2-stable.
+Last run: **2026-12-05** (Session 3). Engine: Godot 4.7.2-stable.
 Machine: i7-1065G7 / Intel Iris Plus / 16 GB / Windows 10.
 Project: `D:\OUTLAW_CITY`.
 

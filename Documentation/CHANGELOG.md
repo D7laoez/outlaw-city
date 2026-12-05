@@ -53,6 +53,9 @@
 * `UiSmoke`: 29 assertions (every screen opens, builds and closes).
 * Total verified: **56 + 16 + 33 + 52 + 19 + 18 + 29 = 223 assertions**, plus
   **61 scripts / 0 parse failures**.
+* Windows export rebuilt at 13:18: `build/OutlawCity.exe`, **110,182,456 bytes**;
+  headless boot exit 0; dedicated-server argument prints
+  `[OUTLAW CITY] Dedicated server listening on port 7799` and loads the world.
 
 ## Session 2 — 2026-12-05
 

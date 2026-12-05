@@ -10,7 +10,7 @@ but the feature is not fully covered. Everything else is scoped in the notes.
 
 | # | Milestone | Status | Evidence / notes |
 |---|-----------|--------|------------------|
-| 0 | Project audit, documentation, git checkpoint | COMPLETE — VERIFIED | Baseline commit `fc2c73a`; this doc set refreshed 2026-12-05. Process artifact, no runtime test applies |
+| 0 | Project audit, documentation, git checkpoint | COMPLETE — VERIFIED | Session 3 commit `fe0ebff`; this doc set refreshed 2026-12-05. Process artifact, no runtime test applies |
 | 1 | Core foundation: bootstrap, menu, player, camera, settings, saves | TESTED — NEEDS POLISH | Save/load is COMPLETE — VERIFIED; player spawn/enter-exit and the camera rig/SpringArm are asserted by `WorldExtra`; menu/settings covered by UI smoke |
 | 2 | Vehicles: physics, entry/exit, damage, garage data, 12 specs | TESTED — NEEDS POLISH | Spawn, suspension rest, throttle, brake, enter/exit covered; compact 0→100 km/h measured at **14.21 s** in `DrivingTest`; damping mode fixed (`DAMP_MODE_REPLACE`) |
 | 3 | City foundation: roads, buildings, districts, lighting, day/night, weather | TESTED — NEEDS POLISH | `WorldExtra` proves all 7 districts and all 25 sector cells resolve; day/night and weather visuals not inspected |
