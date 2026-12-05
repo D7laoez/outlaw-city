@@ -14,6 +14,9 @@ static var _sphere: SphereMesh
 func build(layout: Dictionary) -> void:
 	coord = layout["coord"]
 	district = layout["district"]
+	# Buildings, slabs, markings and lamps are laid out in world coordinates,
+	# so the per-sector ground must be offset to the same world position.
+	var origin: Vector3 = layout.get("origin", Vector3(coord.x * Data.SECTOR_SIZE, 0.0, coord.y * Data.SECTOR_SIZE))
 	_ensure_shared_meshes()
 
 	var ground := MeshInstance3D.new()
@@ -21,7 +24,7 @@ func build(layout: Dictionary) -> void:
 	plane.size = Vector2(Data.SECTOR_SIZE, Data.SECTOR_SIZE)
 	ground.mesh = plane
 	ground.material_override = CityGenerator.road_material()
-	ground.position = Vector3(Data.SECTOR_SIZE * 0.5, 0.0, Data.SECTOR_SIZE * 0.5)
+	ground.position = origin + Vector3(Data.SECTOR_SIZE * 0.5, 0.0, Data.SECTOR_SIZE * 0.5)
 	add_child(ground)
 
 	var ground_body := StaticBody3D.new()
@@ -30,7 +33,7 @@ func build(layout: Dictionary) -> void:
 	var gshape := BoxShape3D.new()
 	gshape.size = Vector3(Data.SECTOR_SIZE, 0.4, Data.SECTOR_SIZE)
 	gs.shape = gshape
-	gs.position = Vector3(Data.SECTOR_SIZE * 0.5, -0.2, Data.SECTOR_SIZE * 0.5)
+	gs.position = origin + Vector3(Data.SECTOR_SIZE * 0.5, -0.2, Data.SECTOR_SIZE * 0.5)
 	ground_body.add_child(gs)
 	add_child(ground_body)
 
@@ -125,7 +128,7 @@ func build(layout: Dictionary) -> void:
 		wp.size = Vector2(375.0, Data.SECTOR_SIZE)
 		water.mesh = wp
 		water.material_override = CityGenerator.water_material()
-		water.position = Vector3(2312.5, 0.03, 250.0)
+		water.position = Vector3(2312.5, 0.03, origin.z + 250.0)
 		add_child(water)
 
 func _multimesh(parent: Node3D, mesh: Mesh, material: Material, xforms: Array[Transform3D], use_colors := false, colors: Array[Color] = []) -> void:

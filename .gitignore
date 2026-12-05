@@ -21,3 +21,6 @@ __pycache__/
 .idea/
 *.log
 logs/
+
+# Verification captures
+captures/

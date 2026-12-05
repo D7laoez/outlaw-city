@@ -241,7 +241,9 @@ func _update_suspension(delta: float) -> void:
 		var contact: Vector3 = hit["position"]
 		var point_vel := linear_velocity + angular_velocity.cross(contact - global_position)
 		var rel := point_vel.dot(down)
-		var force := stiffness * compression - damping * rel
+		# F = k*x + c*compression_rate: the damper must push back while the
+		# suspension is being compressed (rel > 0) and relax while it extends.
+		var force := stiffness * compression + damping * rel
 		force = clampf(force, 0.0, mass * 40.0)
 		if force > 0.0:
 			apply_force(up * force, contact - global_position)
@@ -259,6 +261,10 @@ func _update_suspension(delta: float) -> void:
 			steer_node.rotation.y = -_steer_current
 
 func _apply_drive(delta: float) -> void:
+	# apply_force() does nothing on a sleeping body, so any driver input has to
+	# wake the rigid body first or the car never moves from a standstill.
+	if sleeping and (absf(_throttle) > 0.01 or _brake > 0.01 or _handbrake):
+		sleeping = false
 	var max_steer := deg_to_rad(spec.steering_degrees if spec else 32.0)
 	var speed_ratio := clampf(absf(_forward_speed) / maxf(1.0, stats.get("top_speed", 200.0) / 3.6), 0.0, 1.0)
 	var steer_target := _steer_input * max_steer * (1.0 - speed_ratio * 0.62)
@@ -274,6 +280,13 @@ func _apply_drive(delta: float) -> void:
 		engine_force = 0.0
 	var brake_force: float = float(stats.get("brake", 18.0)) * 900.0 * _brake
 	var handbrake_force := mass * 14.0 if _handbrake else 0.0
+	# engine_force is the total force at the contact patches, so it is split
+	# across the driven wheels only (FWD and RWD used to get half the power).
+	var drive_count := 0
+	for w in _wheels:
+		if bool(w["drive"]):
+			drive_count += 1
+	drive_count = maxi(1, drive_count)
 
 	for w in _wheels:
 		if not bool(w["grounded"]):
@@ -281,7 +294,7 @@ func _apply_drive(delta: float) -> void:
 		var mount: Vector3 = w["mount"]
 		var contact := to_global(mount)
 		if bool(w["drive"]) and absf(engine_force) > 1.0:
-			apply_force(wheel_dir * engine_force * 0.25, contact - global_position)
+			apply_force(wheel_dir * engine_force / float(drive_count), contact - global_position)
 		var speed_sign := signf(_forward_speed)
 		if absf(brake_force) > 0.0:
 			apply_force(forward * -speed_sign * brake_force * 0.25, contact - global_position)

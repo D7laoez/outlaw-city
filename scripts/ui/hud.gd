@@ -72,14 +72,18 @@ func _build() -> void:
 
 	var mid := VBoxContainer.new()
 	mid.add_theme_constant_override("separation", 0)
+	mid.custom_minimum_size = Vector2(300, 0)
 	top_row.add_child(mid)
 	_money_lbl = UIFactory.label("$5,000", 22, UIFactory.ACCENT, HORIZONTAL_ALIGNMENT_RIGHT, true)
+	_money_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	mid.add_child(_money_lbl)
 	_rep_lbl = UIFactory.label("STREET 0  ·  RACING 0  ·  BUSINESS 0", 11, UIFactory.MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
+	_rep_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	mid.add_child(_rep_lbl)
 
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 0)
+	right.custom_minimum_size = Vector2(120, 0)
 	top_row.add_child(right)
 	_stars_lbl = UIFactory.label("", 20, UIFactory.DANGER, HORIZONTAL_ALIGNMENT_RIGHT, true)
 	right.add_child(_stars_lbl)
