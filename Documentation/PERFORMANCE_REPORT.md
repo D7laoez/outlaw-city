@@ -13,6 +13,11 @@ Measured on **2026-12-05** on the development machine:
 not run the benchmark. 1080p at 60 FPS is **NOT achieved on the integrated dev
 machine**; no 60 FPS claim is supported by any data here.
 
+**Session 4 caveat:** these numbers were captured before the Poly Haven 2K PBR
+maps, four skinned pedestrian variants, the Kenney traffic-car models and the
+extra MultiMesh street/rooftop detail were added. No windowed benchmark has been
+run since; the asset pass has **no post-integration FPS measurement** yet.
+
 ## Harness
 
 ```bash
