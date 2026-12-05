@@ -5,7 +5,7 @@ extends Node
 const MainMenuScene := "res://scenes/menus/main_menu.tscn"
 
 func _ready() -> void:
-	_setup_input_map()
+	InputSetup.setup()
 	Settings.apply_all()
 	var args := OS.get_cmdline_user_args()
 	if "--dedicated-server" in args or "--server" in args:
@@ -36,6 +36,8 @@ func _setup_input_map() -> void:
 	_bind_keys("open_map", [KEY_M])
 	_bind_keys("open_garage", [KEY_G])
 	_bind_keys("open_journal", [KEY_J])
+	_bind_keys("open_business", [KEY_B])
+	_bind_keys("open_races", [KEY_R])
 	_bind_keys("horn", [KEY_H])
 	_bind_keys("pause", [KEY_ESCAPE])
 	_bind_keys("toggle_help", [KEY_F1])
@@ -67,17 +69,23 @@ func _bind_keys(action: String, keys: Array) -> void:
 			InputMap.action_add_event(action, ev)
 
 func _bind_button(action: String, button: int) -> void:
+	_ensure_action(action)
 	var ev := InputEventJoypadButton.new()
 	ev.button_index = button
 	if not _has_event(action, ev):
 		InputMap.action_add_event(action, ev)
 
 func _bind_axis(action: String, axis: int, value: float) -> void:
+	_ensure_action(action)
 	var ev := InputEventJoypadMotion.new()
 	ev.axis = axis
 	ev.axis_value = value
 	if not _has_event(action, ev):
 		InputMap.action_add_event(action, ev)
+
+func _ensure_action(action: String) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action, 0.2)
 
 func _has_event(action: String, ev: InputEvent) -> bool:
 	for e in InputMap.action_get_events(action):

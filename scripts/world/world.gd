@@ -10,8 +10,9 @@ const WeatherScript = preload("res://scripts/world/weather_system.gd")
 const MarkerScript = preload("res://scripts/world/location_marker.gd")
 const GameUIScript = preload("res://scripts/ui/game_ui.gd")
 
-const SPAWN := Vector3(1264, 0.6, 1352)
-const CAR_SPAWN := Vector3(1253, 0.9, 1342)
+# Spawns sit on the asphalt of the road at x = 1250 so no building can overlap them.
+const SPAWN := Vector3(1250.0, 0.45, 1332.0)
+const CAR_SPAWN := Vector3(1250.0, 0.65, 1318.0)
 
 var player: Node3D
 var player_vehicle: Node
@@ -38,6 +39,8 @@ func _ready() -> void:
 	player = PlayerScene.instantiate()
 	player.position = SPAWN
 	add_child(player)
+	if weather:
+		weather.player = player
 	sectors = SectorManagerScript.new()
 	sectors.name = "Sectors"
 	add_child(sectors)
@@ -48,12 +51,16 @@ func _ready() -> void:
 	ui = GameUIScript.new()
 	add_child(ui)
 	ui.bind(self)
+	Settings.settings_changed.connect(apply_graphics_settings)
+	apply_graphics_settings()
 	AudioMgr.play_ambient("city_ambient")
 	AudioMgr.play_music("music_world")
 	if DisplayServer.get_name() != "headless":
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	Game.notify("Welcome to Novara City. Your car is parked nearby.", "info")
 	EventBus.sector_changed.emit(Data.sector_of(player.global_position))
+	if "--capture" in OS.get_cmdline_user_args():
+		_capture_run()
 
 func _setup_environment() -> void:
 	sky_material = ProceduralSkyMaterial.new()
@@ -257,6 +264,38 @@ func respawn_player_at_home() -> void:
 		player.teleport(SPAWN, 0.0)
 	if race and race.is_racing():
 		race.abort("Player recalled home.")
+
+func _capture_run() -> void:
+	var dir := "res://captures"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	if DisplayServer.get_name() == "headless":
+		print("[CAPTURE] headless run: no framebuffer to capture")
+		return
+	DisplayServer.window_set_size(Vector2i(1280, 720))
+	await _wait_frames(90)
+	await _save_frame(dir + "/01_street.png")
+	if player and player_vehicle and is_instance_valid(player_vehicle):
+		player_vehicle.request_enter(player)
+		await _wait_frames(30)
+		await _save_frame(dir + "/02_driving.png")
+		if player and player.current_vehicle == player_vehicle:
+			player_vehicle.exit_vehicle()
+	if daynight:
+		daynight.set_time(0.88)
+	await _wait_frames(45)
+	await _save_frame(dir + "/03_night.png")
+	print("[CAPTURE] wrote 3 frames to %s" % dir)
+	get_tree().quit()
+
+func _wait_frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+func _save_frame(path: String) -> void:
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	var err := img.save_png(path)
+	print("[CAPTURE] %s -> %s" % [path, "ok" if err == OK else error_string(err)])
 
 func apply_graphics_settings() -> void:
 	if sun:

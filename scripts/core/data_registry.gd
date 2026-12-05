@@ -171,22 +171,22 @@ func _load_missions() -> void:
 	if typeof(parsed) == TYPE_ARRAY:
 		missions = parsed
 
-func sector_of(pos: Vector3) -> Vector2i:
+static func sector_of(pos: Vector3) -> Vector2i:
 	return Vector2i(clampi(int(floor(pos.x / SECTOR_SIZE)), 0, GRID_SIZE - 1), clampi(int(floor(pos.z / SECTOR_SIZE)), 0, GRID_SIZE - 1))
 
-func sector_origin(coord: Vector2i) -> Vector3:
+static func sector_origin(coord: Vector2i) -> Vector3:
 	return Vector3(coord.x * SECTOR_SIZE, 0.0, coord.y * SECTOR_SIZE)
 
-func in_bounds(coord: Vector2i) -> bool:
+static func in_bounds(coord: Vector2i) -> bool:
 	return coord.x >= 0 and coord.x < GRID_SIZE and coord.y >= 0 and coord.y < GRID_SIZE
 
-func district_at(coord: Vector2i) -> String:
+static func district_at(coord: Vector2i) -> String:
 	return SECTOR_MAP.get("%d,%d" % [coord.x, coord.y], "suburbs")
 
-func district(id: String) -> Dictionary:
+static func district(id: String) -> Dictionary:
 	return DISTRICTS.get(id, DISTRICTS["suburbs"])
 
-func district_name(id: String) -> String:
+static func district_name(id: String) -> String:
 	return district(id)["name"]
 
 func vehicle_spec(id: String) -> VehicleSpec:
@@ -210,7 +210,7 @@ func mission_def(id: String):
 			return m
 	return null
 
-func nearest_road_point(pos: Vector3) -> Vector3:
+static func nearest_road_point(pos: Vector3) -> Vector3:
 	var x := roundf(pos.x / ROAD_SPACING) * ROAD_SPACING
 	var z := roundf(pos.z / ROAD_SPACING) * ROAD_SPACING
 	if absf(pos.x - x) < absf(pos.z - z):

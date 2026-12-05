@@ -141,10 +141,32 @@ func _migrate(data: Dictionary, version: int) -> Dictionary:
 	return data
 
 func _checksum(data: Dictionary) -> String:
+	# The digest must be computed on a form that survives a JSON round-trip:
+	# JSON.parse_string turns every number into a float, so integral floats are
+	# folded back to ints and keys are sorted before hashing.
 	var ctx := HashingContext.new()
 	ctx.start(HashingContext.HASH_SHA256)
-	ctx.update(JSON.stringify(data).to_utf8_buffer())
+	ctx.update(JSON.stringify(_canonical(data), "", true).to_utf8_buffer())
 	return ctx.finish().hex_encode()
+
+func _canonical(value: Variant) -> Variant:
+	match typeof(value):
+		TYPE_FLOAT:
+			var f := float(value)
+			if absf(f) < 9.0e15 and is_equal_approx(f, roundf(f)):
+				return int(roundf(f))
+			return f
+		TYPE_DICTIONARY:
+			var out := {}
+			for k in value.keys():
+				out[str(k)] = _canonical(value[k])
+			return out
+		TYPE_ARRAY:
+			var arr := []
+			for e in value:
+				arr.append(_canonical(e))
+			return arr
+	return value
 
 func list_slots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

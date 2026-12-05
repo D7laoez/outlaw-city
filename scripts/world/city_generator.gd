@@ -1,5 +1,9 @@
 class_name CityGenerator
 extends RefCounted
+
+# Layout generation runs on worker threads, so it must never touch the Data
+# autoload node. The script class below exposes the same tables statically.
+const DataScript = preload("res://scripts/core/data_registry.gd")
 ## Deterministic, thread-safe sector layout generation. Pure data only: no
 ## scene-tree work happens off the main thread.
 
@@ -13,9 +17,9 @@ static var _grass_mat: StandardMaterial3D
 static func compute_layout(coord: Vector2i) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("novara_%d_%d" % [coord.x, coord.y])
-	var district := Data.district_at(coord)
-	var info: Dictionary = Data.district(district)
-	var origin := Vector3(coord.x * Data.SECTOR_SIZE, 0, coord.y * Data.SECTOR_SIZE)
+	var district := DataScript.district_at(coord)
+	var info: Dictionary = DataScript.district(district)
+	var origin := Vector3(coord.x * DataScript.SECTOR_SIZE, 0, coord.y * DataScript.SECTOR_SIZE)
 	var layout := {
 		"coord": coord, "district": district, "origin": origin,
 		"buildings": [], "slabs": [], "parks": [], "lamps": [], "markings": [],
@@ -28,10 +32,10 @@ static func compute_layout(coord: Vector2i) -> Dictionary:
 	var block_start_z := coord.y * 4
 	for bx in range(block_start, block_start + 4):
 		for bz in range(block_start_z, block_start_z + 4):
-			var center := Vector3(bx * Data.ROAD_SPACING + Data.ROAD_SPACING * 0.5, 0, bz * Data.ROAD_SPACING + Data.ROAD_SPACING * 0.5)
+			var center := Vector3(bx * DataScript.ROAD_SPACING + DataScript.ROAD_SPACING * 0.5, 0, bz * DataScript.ROAD_SPACING + DataScript.ROAD_SPACING * 0.5)
 			if layout["water"] and center.x > 2125.0:
 				continue
-			var block_size := Data.ROAD_SPACING - Data.ROAD_WIDTH - Data.SIDEWALK_WIDTH * 2.0
+			var block_size := DataScript.ROAD_SPACING - DataScript.ROAD_WIDTH - DataScript.SIDEWALK_WIDTH * 2.0
 			layout["slabs"].append({"pos": Vector3(center.x, 0.075, center.z), "size": Vector3(block_size, 0.15, block_size)})
 
 			var park_chance := 0.06
@@ -85,14 +89,14 @@ static func compute_layout(coord: Vector2i) -> Dictionary:
 
 	# Lane markings, snapped to the global road grid.
 	for j in range(coord.y * 4, coord.y * 4 + 5):
-		var z := j * Data.ROAD_SPACING
-		var x0 := coord.x * Data.SECTOR_SIZE
+		var z := j * DataScript.ROAD_SPACING
+		var x0 := coord.x * DataScript.SECTOR_SIZE
 		for k in range(13):
 			var x := x0 + 6.0 + k * 38.0
 			layout["markings"].append({"pos": Vector3(x, 0.012, z), "size": Vector3(9.0, 0.01, 0.16)})
 	for i in range(coord.x * 4, coord.x * 4 + 5):
-		var x := i * Data.ROAD_SPACING
-		var z0 := coord.y * Data.SECTOR_SIZE
+		var x := i * DataScript.ROAD_SPACING
+		var z0 := coord.y * DataScript.SECTOR_SIZE
 		for k in range(13):
 			var z := z0 + 6.0 + k * 38.0
 			layout["markings"].append({"pos": Vector3(x, 0.012, z), "size": Vector3(0.16, 0.01, 9.0)})
@@ -100,8 +104,8 @@ static func compute_layout(coord: Vector2i) -> Dictionary:
 	# Street lamps on intersection corners.
 	for i in range(coord.x * 4, coord.x * 4 + 4):
 		for j in range(coord.y * 4, coord.y * 4 + 4):
-			var ix := i * Data.ROAD_SPACING + Data.ROAD_SPACING
-			var iz := j * Data.ROAD_SPACING + Data.ROAD_SPACING
+			var ix := i * DataScript.ROAD_SPACING + DataScript.ROAD_SPACING
+			var iz := j * DataScript.ROAD_SPACING + DataScript.ROAD_SPACING
 			if layout["water"] and ix > 2125.0:
 				continue
 			var off := 9.5

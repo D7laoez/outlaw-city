@@ -345,7 +345,7 @@ func _on_body_entered(body: Node) -> void:
 		driver.camera.add_shake(clampf(impact / 40.0, 0.1, 0.7))
 	if body and body.is_in_group("pedestrian"):
 		Game.wanted.report_crime(4)
-	elif body and (body.is_in_group("police") or body.is_in_group("traffic")):
+	elif body and body.is_in_group("police"):
 		Game.wanted.report_crime(1)
 	if impact > 9.0:
 		AudioMgr.play_3d("crash", global_position, -2.0, randf_range(0.85, 1.15))

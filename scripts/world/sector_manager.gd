@@ -13,6 +13,11 @@ var layouts: Dictionary = {}
 var states: Dictionary = {}
 var _center := Vector2i(-999, -999)
 var _build_budget := 2
+# Worker tasks do not hand their return value back through
+# wait_for_task_completion() on this engine build, so finished layouts are
+# parked here behind a mutex instead.
+var _results: Dictionary = {}
+var _results_mutex := Mutex.new()
 
 func setup(target: Node3D) -> void:
 	player = target
@@ -49,19 +54,30 @@ func _refresh() -> void:
 func _request(coord: Vector2i) -> void:
 	if pending.has(coord):
 		return
-	var id := WorkerThreadPool.add_task(func() -> Dictionary: return CityGenerator.compute_layout(coord), false, "city_sector")
+	var id := WorkerThreadPool.add_task(_generate_layout.bind(coord), false, "city_sector")
 	pending[coord] = id
+
+func _generate_layout(coord: Vector2i) -> void:
+	var layout := CityGenerator.compute_layout(coord)
+	_results_mutex.lock()
+	_results[coord] = layout
+	_results_mutex.unlock()
 
 func _pump() -> void:
 	var built := 0
 	for coord in pending.keys():
 		var id: int = pending[coord]
-		if WorkerThreadPool.is_task_completed(id):
-			var layout = WorkerThreadPool.wait_for_task_completion(id)
-			pending.erase(coord)
-			if typeof(layout) == TYPE_DICTIONARY:
-				_build(layout)
-				built += 1
+		if not WorkerThreadPool.is_task_completed(id):
+			continue
+		WorkerThreadPool.wait_for_task_completion(id)
+		_results_mutex.lock()
+		var layout = _results.get(coord)
+		_results.erase(coord)
+		_results_mutex.unlock()
+		pending.erase(coord)
+		if typeof(layout) == TYPE_DICTIONARY:
+			_build(layout)
+			built += 1
 		if built >= _build_budget:
 			break
 

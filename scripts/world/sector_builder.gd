@@ -134,8 +134,8 @@ func _multimesh(parent: Node3D, mesh: Mesh, material: Material, xforms: Array[Tr
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
-	mm.instance_count = xforms.size()
 	mm.use_colors = use_colors
+	mm.instance_count = xforms.size()
 	for i in xforms.size():
 		mm.set_instance_transform(i, xforms[i])
 		if use_colors and i < colors.size():

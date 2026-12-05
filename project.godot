@@ -16,6 +16,7 @@ boot_splash/bg_color=Color(0.027, 0.031, 0.039, 1)
 [autoload]
 
 EventBus="*res://scripts/core/event_bus.gd"
+InputSetup="*res://scripts/core/input_setup.gd"
 Settings="*res://scripts/settings/settings_manager.gd"
 Data="*res://scripts/core/data_registry.gd"
 AudioMgr="*res://scripts/audio/audio_manager.gd"
