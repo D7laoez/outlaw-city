@@ -141,15 +141,20 @@ func can_afford(amount: int) -> bool:
 func spend(amount: int, reason: String, meta: Dictionary = {}, txn_id: String = "") -> bool:
 	if amount <= 0:
 		return false
-	if txn_id != "" and _txn_ids.has(txn_id):
-		EventBus.notification.emit("Transaction already processed.", "error")
-		return false
+	if txn_id != "":
+		var now_ms := Time.get_ticks_msec()
+		for key in _txn_ids.keys():
+			if now_ms - int(_txn_ids[key]) > 4000:
+				_txn_ids.erase(key)
+		if _txn_ids.has(txn_id) and now_ms - int(_txn_ids[txn_id]) < 3000:
+			EventBus.notification.emit("Transaction already processed.", "error")
+			return false
 	if money < amount:
 		EventBus.notification.emit("Not enough money. Need $%s." % _fmt(amount - money), "error")
 		return false
 	money -= amount
 	if txn_id != "":
-		_txn_ids[txn_id] = true
+		_txn_ids[txn_id] = Time.get_ticks_msec()
 	_log_transaction(-amount, reason, meta)
 	money_changed.emit(money)
 	EventBus.money_changed.emit(money)
@@ -268,6 +273,8 @@ func start_dedicated_server(port: int) -> void:
 	new_game()
 	NetMgr.host(port, 8, true)
 	print("[OUTLAW CITY] Dedicated server listening on port %d" % port)
+	# A dedicated server must actually simulate a world for clients to join.
+	get_tree().change_scene_to_file.call_deferred(WORLD_SCENE)
 
 # --- Serialization ----------------------------------------------------------
 

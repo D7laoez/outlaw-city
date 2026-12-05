@@ -41,11 +41,12 @@ func configure(vehicle_spec: VehicleSpec, effective: Dictionary, paint_hex: Colo
 func _ready() -> void:
 	add_to_group("vehicles")
 	collision_layer = 4
-	collision_mask = 1 | 2 | 4 | 8 | 16 | 32 | 64
+	collision_mask = 1 | 2 | 4 | 8 | 16 | 32
 	mass = float(stats.get("mass", spec.mass if spec else 1200.0))
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
 	center_of_mass = Vector3(0, -0.22, 0)
-	linear_damp = 0.08
+	linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	linear_damp = 0.02
 	angular_damp = 0.9
 	contact_monitor = true
 	max_contacts_reported = 4

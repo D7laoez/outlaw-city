@@ -1,41 +1,81 @@
 # ROADMAP — OUTLAW CITY
 
-Status vocabulary: NOT STARTED · IN PROGRESS · BLOCKED ·
-IMPLEMENTED — NOT TESTED · TESTED — NEEDS POLISH · COMPLETE — VERIFIED
+Status vocabulary:
+**NOT STARTED · IN PROGRESS · BLOCKED · IMPLEMENTED — NOT TESTED ·
+IMPLEMENTED — TESTED (scoped) · TESTED — NEEDS POLISH · COMPLETE — VERIFIED**
 
-| # | Milestone | Status | Notes |
-|---|-----------|--------|-------|
-| 0 | Project audit, docs, git checkpoint | COMPLETE — VERIFIED | Baseline commit `532c28e`, this doc set |
-| 1 | Core foundation: bootstrap, menu, player, camera, settings, saves | TESTED — NEEDS POLISH | Saves were unloadable before Session 1; fixed and covered by tests |
-| 2 | Vehicles: physics, entry/exit, damage, garage data | TESTED — NEEDS POLISH | Handling under-tuned (compact 0→100 km/h ≈ 24 s measured); garage UI unopened in a run |
-| 3 | City foundation: roads, buildings, districts, lighting, day/night, weather | TESTED — NEEDS POLISH | Streaming verified; visuals not re-inspected after the ground fix |
-| 4 | World streaming, caching, sector state | COMPLETE — VERIFIED | 9-sector window, unload verified, no duplicates |
-| 5 | Traffic + pedestrians + navigation | NOT STARTED | Scripts in the tree are work-in-progress and currently fail to parse |
-| 6 | Racing framework + AI opponents | NOT STARTED | Race data and the race board exist; no runner |
-| 7 | Economy, businesses, properties, finance UI | TESTED — NEEDS POLISH | Managers tested; finance/business screens not opened in a run |
-| 8 | Missions, story, dialogue | TESTED — NEEDS POLISH | Engine + opening chain tested; dialogue UI absent |
-| 9 | Police, wanted, pursuits | IN PROGRESS | Wanted heat works; patrols and pursuits absent |
-| 10 | Multiplayer: ENet, dedicated server, validation | IMPLEMENTED — NOT TESTED | Code exists; no session has been run |
-| 11 | Content production (districts, interiors, cars, events) | IN PROGRESS | Procedural city + 12 cars + 9 businesses + 4 race definitions |
-| 12 | Performance, polish, QA | IN PROGRESS | Harness ready, no frame-time measurements yet |
-| 13 | Windows x64 release | NOT STARTED | Export templates installed; no export run |
+`COMPLETE — VERIFIED` is used only where an automated test directly proves the
+claim. `IMPLEMENTED — TESTED` is a scoped claim: a specific runtime check passed,
+but the feature is not fully covered. Everything else is scoped in the notes.
 
-## Next session (S2) — proposed order
+| # | Milestone | Status | Evidence / notes |
+|---|-----------|--------|------------------|
+| 0 | Project audit, documentation, git checkpoint | COMPLETE — VERIFIED | Baseline commit `fc2c73a`; this doc set refreshed 2026-12-05. Process artifact, no runtime test applies |
+| 1 | Core foundation: bootstrap, menu, player, camera, settings, saves | TESTED — NEEDS POLISH | Save/load is COMPLETE — VERIFIED; player spawn/enter-exit and the camera rig/SpringArm are asserted by `WorldExtra`; menu/settings covered by UI smoke |
+| 2 | Vehicles: physics, entry/exit, damage, garage data, 12 specs | TESTED — NEEDS POLISH | Spawn, suspension rest, throttle, brake, enter/exit covered; compact 0→100 km/h measured at **14.21 s** in `DrivingTest`; damping mode fixed (`DAMP_MODE_REPLACE`) |
+| 3 | City foundation: roads, buildings, districts, lighting, day/night, weather | TESTED — NEEDS POLISH | `WorldExtra` proves all 7 districts and all 25 sector cells resolve; day/night and weather visuals not inspected |
+| 4 | World streaming, caching, sector state, 9-sector window | COMPLETE — VERIFIED | `WorldSmoke` + `WorldExtra`: 9 sectors max, exact radius window, no duplicates, idempotent refresh, clean shutdown |
+| 5 | Traffic, pedestrians, city life | TESTED — NEEDS POLISH | `SystemsTest`: 18-car traffic pool and 30-pedestrian pool are active in the real scene. Distance-LOD throttling added. Lane following, traffic-light obedience, avoidance and crowd behaviour have no assertions |
+| 6 | Racing framework, checkpoints, laps, AI opponents | TESTED — NEEDS POLISH | `SystemsTest` runs Core Loop end-to-end; `DrivingTest` verifies the results modal, reward, REPLAY with 3 AI and 4 rebuilt rings (18/18). Other 3 race definitions untested |
+| 7 | Economy, businesses (9), properties (6), finance UI | TESTED — NEEDS POLISH | Business manager has 8 unit assertions; `PropertyTest` 16/16 covers purchase/capacity/save; dealership screen builds (112 controls); finance interactions untested |
+| 7b | UI screens: HUD, pause, garage, dealership, business, journal, map, race board, settings | TESTED — NEEDS POLISH | `UiSmoke` 29/29 opens, builds and closes every screen; settings stores keybindings. No click-through assertions |
+| 8 | Missions (9), story, dialogue | TESTED — NEEDS POLISH | Mission engine and opening chain covered; journal now renders the stored dialogue line; no dialogue conversation UI |
+| 9 | Police, wanted levels, pursuits | IMPLEMENTED — TESTED | `SystemsTest`: crime raises wanted to ≥3, police units spawn, clear makes them despawn; line-of-sight is now aggregated per tick, pursuit driving not asserted |
+| 10 | Multiplayer: ENet, dedicated server, validation | IMPLEMENTED — TESTED (localhost two-process) | Server saw 2 players and received `Rookie: session handshake`; client reached CONNECTED with peer `[1]`. Server now pushes authoritative wallet/garage state and the world spawns remote capsules; those two paths are NOT TESTED yet. Cross-machine remains NOT TESTED |
+| 11 | Content production: districts, cars, businesses, missions, races, audio | IN PROGRESS | 7 district types, 12 vehicles, 9 businesses, 6 properties, 9 missions, 4 races, 11 original WAVs |
+| 12 | Performance, polish, QA | IN PROGRESS | Medium/720p now 44.9 avg FPS (145 draws), Low/720p 50.5, Medium/1080p 24.0 on Iris Plus. 1080p at 60 FPS is NOT achieved on the integrated dev machine; RTX 4060 not measured |
+| 13 | Windows x64 release | TESTED — NEEDS POLISH | `build/OutlawCity.exe` rebuilt (110,182,456 bytes) and boots `--headless --quit-after 90` exit 0; dedicated-server argument prints `listening on port 7799`; windowed, clean-machine, installer and signing untested |
 
-1. **Measure first.** Run the benchmark matrix on this machine, then on the
-   RTX 4060 machine; write real numbers into `PERFORMANCE_REPORT.md`.
-2. **Handling pass.** Tune the drive-force constant, add rolling resistance and
-   longitudinal tyre slip from measured 0–100 times per class.
-3. **Open every screen** in a windowed session and fix layout/behaviour defects
-   (garage, finance, journal, map, race board).
-4. **Vehicle storage flow.** Store/retrieve across properties, not just the home
-   garage.
-5. Only then start traffic/NPCs.
+## What is actually proven
 
-## Deferred with reasons
+* **Streaming:** `WorldSmoke` — start sector loaded, 9-sector cap, no duplicate
+  nodes, `(2,2) → (1,1) → (3,2)` travel streams the destination and unloads a
+  far sector, node count matches the active set.
+* **Saves:** 16 unit assertions across round-trip, recovery and migration, plus
+  save/load while the world is live.
+* **Money:** 12 unit assertions covering rejection, duplicate transaction ids,
+  balance immutability and the ledger.
+* **Driving:** spawn on the road, suspension rest, no standing drift, throttle
+  and brake response, enter/exit.
+* **Racing, traffic, police:** the 19-assertion `SystemsTest`, plus the
+  18-assertion `DrivingTest` for acceleration, results and replay.
+* **World/player/camera:** the 52-assertion `WorldExtra` (districts, camera rig,
+  sector window, idempotent refresh, clean shutdown).
+* **UI screens:** the 29-assertion `UiSmoke` (every screen builds and closes).
+* **Properties:** the 16-assertion `PropertyTest` (purchase, capacity, save).
+* **Multiplayer:** two localhost processes — server player list reached 2,
+  `SERVER_GOT_CHAT: true`, `SERVER_CHAT: Rookie: session handshake`, client
+  `CLIENT_STATUS: 3` (CONNECTED) with `CLIENT_PEERS: [1]`. Cross-machine is not
+  proven.
+* **Parse gate:** 61 scripts load and instantiate, 0 failures.
 
-* **Racing runner**: needs a race state machine, checkpoints, positions and
-  rewards; deliberately not mixed into Session 1's foundation work.
-* **Traffic/NPCs**: require navigation baking and pooling; must not be added
-  before the sector streaming budget is measured.
-* **Audio**: no licensed assets yet; `AudioMgr` no-ops safely until they exist.
+## Next session — proposed order
+
+1. **Collect cross-machine evidence.** Re-run the localhost two-process check
+   across two machines on one LAN, record output, and check disconnect cleanup,
+   duplicate-purchase rejection and 8-peer cost.
+2. **Measure the target.** Run the 1080p benchmark matrix (presets Low/Medium,
+   three runs each) on the RTX 4060 / i5-14400F machine and write the numbers
+   into `PERFORMANCE_REPORT.md`. The integrated machine already shows 1080p/60
+   is not reachable there.
+3. **Coverage gaps.** Add assertions for traffic lane behaviour, pedestrian
+   avoidance, AI race positions, property/finance click-through and the
+   remaining three race definitions.
+4. **Handling pass, if still needed.** Compact 0→100 is 14.21 s; tune per-class
+   targets and add rolling resistance/longitudinal slip if the feel is off.
+5. **Content and interiors.** The city is procedural; interiors and a dialogue
+   conversation UI are the largest remaining content gaps.
+
+## Not deferred any more
+
+Racing, traffic, pedestrians, police, audio and the Windows export all exist in
+the tree now. The old roadmap deferred them; that is no longer accurate.
+
+## Still deliberately out of scope
+
+* **Visual quality claims:** procedural box/capsule art has no art-direction
+  pass and no comparison against a reference.
+* **1080p / RTX 4060 performance claims:** requires the target machine and the
+  benchmark matrix.
+* **Cross-machine multiplayer:** requires a second PC and recorded evidence.
+* **Installer, code signing, store submission:** none of these exist.

@@ -79,6 +79,12 @@ func deactivate() -> void:
 func _physics_process(delta: float) -> void:
 	if not active or manager == null:
 		return
+	# Simulation levels: full detail near the player, throttled farther out.
+	var pdist := global_position.distance_to(manager.player.global_position)
+	if pdist > 120.0 and Engine.get_physics_frames() % 3 != 0:
+		return
+	if pdist > 70.0 and Engine.get_physics_frames() % 2 != 0:
+		return
 	var center := target_center
 	var target: Vector3 = manager.lane_point(center, dir)
 	var to_target := target - global_position

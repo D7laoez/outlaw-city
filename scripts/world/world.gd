@@ -30,8 +30,11 @@ var sky_material: ProceduralSkyMaterial
 
 var _loc_timer := 0.0
 var _spawned_vehicle_uid := ""
+var _remotes: Dictionary = {}
 
 func _ready() -> void:
+	EventBus.remote_state.connect(_on_remote_state)
+	EventBus.remote_player_despawned.connect(_on_remote_despawned)
 	if Game.state != Game.State.PLAYING:
 		Game.new_game()
 	_setup_environment()
@@ -204,12 +207,57 @@ func _process(delta: float) -> void:
 		_check_locations()
 		if ui and ui.has_method("update_hud"):
 			ui.update_hud()
+	if NetMgr.is_online() and not Game.dedicated:
+		var actor = player.current_vehicle if player.current_vehicle != null else player
+		if actor and is_instance_valid(actor):
+			NetMgr.broadcast_transform(actor.global_position, actor.rotation.y, "")
+
+func _on_remote_state(peer_id: int, data: Dictionary) -> void:
+	var node: Node3D = _remotes.get(peer_id)
+	if node == null or not is_instance_valid(node):
+		node = Node3D.new()
+		node.name = "Remote_%d" % peer_id
+		var body := MeshInstance3D.new()
+		var capsule := CapsuleMesh.new()
+		capsule.radius = 0.32
+		capsule.height = 1.7
+		body.mesh = capsule
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.2, 0.55, 0.9)
+		mat.emission_enabled = true
+		mat.emission = Color(0.05, 0.25, 0.5)
+		mat.emission_energy_multiplier = 0.6
+		body.material_override = mat
+		body.position.y = 0.9
+		node.add_child(body)
+		var tag := Label3D.new()
+		tag.text = "P%d" % peer_id
+		tag.font_size = 40
+		tag.pixel_size = 0.006
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tag.position.y = 2.1
+		node.add_child(tag)
+		add_child(node)
+		_remotes[peer_id] = node
+	node.global_position = data.get("pos", node.global_position)
+	node.rotation.y = float(data.get("rot", 0.0))
+
+func _on_remote_despawned(peer_id: int) -> void:
+	if _remotes.has(peer_id):
+		var node: Node = _remotes[peer_id]
+		if is_instance_valid(node):
+			node.queue_free()
+		_remotes.erase(peer_id)
 
 func _check_locations() -> void:
 	for loc in Data.LOCATIONS:
 		var pos: Vector3 = loc["pos"]
 		if player.global_position.distance_to(pos) < float(loc.get("radius", 14.0)):
 			Game.mark_visited(str(loc["id"]))
+
+func _exit_tree() -> void:
+	if sectors and is_instance_valid(sectors):
+		sectors.shutdown()
 
 func get_player() -> Node3D:
 	return player

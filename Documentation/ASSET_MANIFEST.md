@@ -3,7 +3,7 @@
 Rule: nothing enters this project without a row here. No ripped assets, no
 unverified licences, no non-commercial assets in a commercial build.
 
-## Current state: no third-party art assets
+## Current state: no third-party assets
 
 Every visual currently in the game is generated at runtime by project code:
 
@@ -22,9 +22,34 @@ files are redistributed, so no font licence is triggered.
 
 ## Audio
 
-No audio files exist yet. `AudioMgr` returns `null` for a missing stream and
-every caller tolerates it, so the game is silent but functional. Audio assets
-must be added with a manifest row each (Freesound/OpenGameArt, CC0 preferred).
+All 11 WAVs are original project assets generated from scratch by
+`tools/build/generate_audio.py` (Python standard library, deterministic seed
+1977). No sample, loop or recording from a third party is used. Format:
+22,050 Hz mono, 16-bit PCM; total 3,599,482 bytes (≈3.4 MiB). Godot imported
+them into `assets/audio/` on 2026-12-05.
+
+| File | Duration | Origin | Licence | In-game usage |
+|---|---:|---|---|---|
+| `engine_loop.wav` | 1.00 s | `tools/build/generate_audio.py` | Original project code | looping engine audio per vehicle |
+| `ui_click.wav` | 0.07 s | `tools/build/generate_audio.py` | Original project code | UI button click |
+| `ui_confirm.wav` | 0.22 s | `tools/build/generate_audio.py` | Original project code | generated; not referenced by gameplay yet |
+| `crash.wav` | 0.70 s | `tools/build/generate_audio.py` | Original project code | collision one-shot |
+| `horn.wav` | 0.42 s | `tools/build/generate_audio.py` | Original project code | horn one-shot |
+| `city_ambient.wav` | 8.00 s | `tools/build/generate_audio.py` | Original project code | looping city ambience (clear/overcast) |
+| `rain_loop.wav` | 6.00 s | `tools/build/generate_audio.py` | Original project code | looping rain ambience |
+| `music_menu.wav` | 31.00 s | `tools/build/generate_audio.py` | Original project code | looping menu music |
+| `music_world.wav` | 31.00 s | `tools/build/generate_audio.py` | Original project code | looping world music |
+| `siren.wav` | 2.00 s | `tools/build/generate_audio.py` | Original project code | generated; police do not reference it yet |
+| `tyre_squeal.wav` | 1.20 s | `tools/build/generate_audio.py` | Original project code | generated; vehicle does not reference it yet |
+
+`AudioMgr` returns `null` for a missing stream and every caller tolerates it, so
+a missing audio file degrades to silence rather than a crash. No audio playback
+is covered by an automated test.
+
+## Third-party audio
+
+None. If a third-party sound is added later, it needs a row above with source
+URL, author, licence, commercial-use and attribution terms before it is used.
 
 ## Intake checklist for every future asset
 
@@ -39,4 +64,4 @@ must be added with a manifest row each (Freesound/OpenGameArt, CC0 preferred).
 
 Poly Haven (CC0 HDRIs/textures), ambientCG (CC0 PBR materials), Kenney (CC0 UI),
 OpenGameArt (per-asset licences), Freesound (CC0/CC BY), Mixamo (check current
-Adobe terms before use). No asset has been downloaded yet.
+Adobe terms before use). No third-party asset has been downloaded or bundled.

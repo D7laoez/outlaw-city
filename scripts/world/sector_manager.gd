@@ -75,11 +75,14 @@ func _pump() -> void:
 		_results.erase(coord)
 		_results_mutex.unlock()
 		pending.erase(coord)
-		if typeof(layout) == TYPE_DICTIONARY:
+		if typeof(layout) == TYPE_DICTIONARY and _within_window(coord):
 			_build(layout)
 			built += 1
 		if built >= _build_budget:
 			break
+
+func _within_window(coord: Vector2i) -> bool:
+	return absi(coord.x - _center.x) <= Data.STREAM_RADIUS and absi(coord.y - _center.y) <= Data.STREAM_RADIUS
 
 func _build_now(coord: Vector2i) -> void:
 	var layout := CityGenerator.compute_layout(coord)
@@ -132,9 +135,11 @@ func district() -> String:
 func shutdown() -> void:
 	for coord in pending.keys():
 		var id: int = pending[coord]
-		if WorkerThreadPool.is_task_completed(id):
-			WorkerThreadPool.wait_for_task_completion(id)
+		WorkerThreadPool.wait_for_task_completion(id)
 	pending.clear()
+	_results_mutex.lock()
+	_results.clear()
+	_results_mutex.unlock()
 	for coord in active.keys():
 		var sector = active[coord]
 		if is_instance_valid(sector):

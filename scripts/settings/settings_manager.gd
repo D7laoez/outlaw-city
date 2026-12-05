@@ -22,9 +22,17 @@ var view_distance := 900.0
 var show_fps := false
 var ui_scale := 1.0
 var resolution_index := 1
+var keybinds: Dictionary = {}
 
 const RESOLUTIONS := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 const PRESETS := ["Low", "Medium", "High", "Very High"]
+const REMAP_ACTIONS := ["move_forward", "move_back", "move_left", "move_right", "sprint", "jump", "interact", "handbrake", "open_map", "pause"]
+
+const ACTION_LABELS := {
+	"move_forward": "Forward", "move_back": "Back", "move_left": "Left", "move_right": "Right",
+	"sprint": "Sprint", "jump": "Jump", "interact": "Interact", "handbrake": "Handbrake",
+	"open_map": "City map", "pause": "Pause",
+}
 
 func _ready() -> void:
 	load_settings()
@@ -48,7 +56,47 @@ func load_settings() -> void:
 		show_fps = bool(cfg.get_value("graphics", "show_fps", show_fps))
 		ui_scale = clampf(float(cfg.get_value("display", "ui_scale", ui_scale)), 0.75, 1.35)
 		resolution_index = clampi(int(cfg.get_value("display", "resolution", resolution_index)), 0, RESOLUTIONS.size() - 1)
+		_load_bindings(cfg)
 	apply_display()
+
+func _load_bindings(cfg: ConfigFile) -> void:
+	for action in REMAP_ACTIONS:
+		if cfg.has_section_key("keys", action):
+			keybinds[action] = int(cfg.get_value("keys", action, 0))
+	apply_bindings()
+
+func apply_bindings() -> void:
+	for action in keybinds.keys():
+		if not InputMap.has_action(str(action)):
+			continue
+		var keycode := int(keybinds[action])
+		if keycode <= 0:
+			continue
+		var keep: Array[InputEvent] = []
+		for ev in InputMap.action_get_events(str(action)):
+			if not (ev is InputEventKey):
+				keep.append(ev)
+		InputMap.action_erase_events(str(action))
+		for ev in keep:
+			InputMap.action_add_event(str(action), ev)
+		var key := InputEventKey.new()
+		key.physical_keycode = keycode
+		InputMap.action_add_event(str(action), key)
+
+func set_binding(action: String, keycode: int) -> void:
+	if not REMAP_ACTIONS.has(action) or keycode <= 0:
+		return
+	keybinds[action] = keycode
+	apply_bindings()
+	save_settings()
+
+func key_label(action: String) -> String:
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventKey:
+			return OS.get_keycode_string(ev.physical_keycode)
+		if ev is InputEventJoypadButton:
+			return "PAD"
+	return "—"
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
@@ -68,11 +116,14 @@ func save_settings() -> void:
 	cfg.set_value("graphics", "show_fps", show_fps)
 	cfg.set_value("display", "ui_scale", ui_scale)
 	cfg.set_value("display", "resolution", resolution_index)
+	for action in keybinds.keys():
+		cfg.set_value("keys", str(action), int(keybinds[action]))
 	cfg.save(PATH)
 	settings_changed.emit()
 
 func apply_all() -> void:
 	apply_display()
+	apply_bindings()
 	if has_node("/root/AudioMgr"):
 		AudioMgr.apply_settings()
 

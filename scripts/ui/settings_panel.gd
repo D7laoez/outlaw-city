@@ -84,6 +84,22 @@ func _ready() -> void:
 	_check(checks, "Fullscreen", "fullscreen")
 	gfx.add_child(checks)
 
+	v.add_child(UIFactory.hline())
+	var controls := UIFactory.vbox(4)
+	v.add_child(controls)
+	controls.add_child(UIFactory.label("CONTROLS", 12, UIFactory.ACCENT, HORIZONTAL_ALIGNMENT_LEFT, true))
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 4)
+	controls.add_child(grid)
+	for action in Settings.REMAP_ACTIONS:
+		grid.add_child(UIFactory.label(str(Settings.ACTION_LABELS.get(action, action)), 13, UIFactory.MUTED))
+		var key_btn := UIFactory.button(Settings.key_label(action), false, 32)
+		key_btn.custom_minimum_size = Vector2(180, 32)
+		key_btn.pressed.connect(func() -> void: _listen(action, key_btn))
+		grid.add_child(key_btn)
+
 	v.add_child(UIFactory.spacer(6))
 	var actions := UIFactory.hbox(10)
 	var back := UIFactory.button("BACK", true, 46)
@@ -157,6 +173,11 @@ func _reset_defaults() -> void:
 	Settings.shadow_distance = 120.0
 	Settings.fullscreen = false
 	Settings.ui_scale = 1.0
+	Settings.resolution_index = 1
+	Settings.view_distance = 900.0
+	Settings.show_fps = false
+	Settings.keybinds.clear()
+	Settings.apply_bindings()
 	Settings.apply_audio()
 	Settings.apply_display()
 	_close()
@@ -165,3 +186,22 @@ func _close() -> void:
 	Settings.save_settings()
 	Settings.apply_all()
 	closed.emit()
+
+var _listen_action := ""
+var _listen_btn: Button = null
+
+func _listen(action: String, btn: Button) -> void:
+	_listen_action = action
+	_listen_btn = btn
+	btn.text = "PRESS A KEY…"
+
+func _input(event: InputEvent) -> void:
+	if _listen_action == "":
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		Settings.set_binding(_listen_action, int((event as InputEventKey).physical_keycode))
+		if _listen_btn:
+			_listen_btn.text = Settings.key_label(_listen_action)
+		_listen_action = ""
+		_listen_btn = null
+		get_viewport().set_input_as_handled()

@@ -87,7 +87,7 @@ func save_game(slot: int) -> bool:
 	return true
 
 func autosave() -> bool:
-	if Game.state != Game.State.PLAYING:
+	if Game.state != Game.State.PLAYING and Game.state != Game.State.PAUSED:
 		return false
 	return save_game(AUTOSAVE_SLOT)
 
@@ -117,6 +117,9 @@ func _load_file(path: String) -> Variant:
 	var payload: Dictionary = parsed
 	if not payload.has("data") or not payload.has("meta"):
 		last_error = "missing save sections"
+		return null
+	if typeof(payload["meta"]) != TYPE_DICTIONARY or typeof(payload["data"]) != TYPE_DICTIONARY:
+		last_error = "malformed save sections"
 		return null
 	var meta: Dictionary = payload["meta"]
 	var data: Dictionary = payload["data"]

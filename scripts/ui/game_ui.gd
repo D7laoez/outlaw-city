@@ -8,7 +8,9 @@ var world: Node
 var hud: HUD
 var pause: Control
 var panel: Control = null
+var results: Control = null
 var _loading: Control
+var _pending_replay := ""
 
 func _ready() -> void:
 	layer = 10
@@ -19,6 +21,7 @@ func _ready() -> void:
 	pause.visible = false
 	add_child(pause)
 	pause.setup(self)
+	EventBus.race_finished.connect(_on_race_finished)
 
 func bind(w: Node) -> void:
 	world = w
@@ -98,6 +101,9 @@ func open_map() -> void:
 func open_journal() -> void:
 	_open_panel("journal_ui")
 
+func open_dealership() -> void:
+	_open_panel("dealership_ui")
+
 func open_races(preselect: String) -> void:
 	var p := _open_panel("race_ui")
 	if p and preselect != "":
@@ -145,3 +151,36 @@ func save_game() -> void:
 
 func update_hud() -> void:
 	pass
+
+# --- Race results -----------------------------------------------------------
+
+func _on_race_finished(race_id: String, position: int, total_time: float) -> void:
+	if results != null or panel != null:
+		return
+	if not ResourceLoader.exists("res://scripts/ui/race_results.gd"):
+		return
+	var script = load("res://scripts/ui/race_results.gd")
+	var r = script.new()
+	r.setup(race_id, position, total_time)
+	r.closed.connect(_on_results_closed)
+	r.replay_requested.connect(func(id: String) -> void: _pending_replay = id)
+	add_child(r)
+	results = r
+	Game.set_paused(true)
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+func _on_results_closed() -> void:
+	if results:
+		results.queue_free()
+		results = null
+	Game.set_paused(false)
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	if _pending_replay != "":
+		var id := _pending_replay
+		_pending_replay = ""
+		if world and world.race:
+			world.race.call_deferred("start_race", id)
+
+func close_results() -> void:
+	if results:
+		_on_results_closed()

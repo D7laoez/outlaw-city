@@ -1,7 +1,8 @@
 class_name LocationMarker
-extends Node3D
+extends StaticBody3D
 ## World marker pad with a floating label. Garage pads open the garage UI; race
 ## pads open the race board; everything else is a discoverable location.
+## The root is a StaticBody3D on layer 7 so the player's interaction ray hits it.
 
 var id := ""
 var label_text := ""
@@ -16,6 +17,16 @@ func setup(w: Node, marker_id: String, text: String, marker_kind := "location") 
 	kind = marker_kind
 
 func _ready() -> void:
+	collision_layer = 64
+	collision_mask = 0
+	var trigger := CollisionShape3D.new()
+	var trigger_shape := CylinderShape3D.new()
+	trigger_shape.radius = radius
+	trigger_shape.height = 2.4
+	trigger.shape = trigger_shape
+	trigger.position.y = 1.2
+	add_child(trigger)
+
 	var pad := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = radius

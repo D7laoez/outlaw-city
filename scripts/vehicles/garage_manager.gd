@@ -48,15 +48,18 @@ func _plate() -> String:
 		s += str(randi() % 10)
 	return s
 
+func capacity() -> int:
+	return 4 + Game.properties.total_slots()
+
 func purchase(spec_id: String) -> bool:
 	var spec: VehicleSpec = Data.vehicle_spec(spec_id)
 	if spec == null:
 		Game.notify("Unknown vehicle.", "error")
 		return false
-	if vehicles.size() >= max_owned:
-		Game.notify("Garage is full.", "error")
+	if vehicles.size() >= capacity():
+		Game.notify("Garage is full. Buy more storage.", "error")
 		return false
-	if not Game.spend(spec.price, "Bought %s" % spec.display_name, {"spec": spec_id}, "buy_vehicle_%s_%d" % [spec_id, Time.get_ticks_usec()]):
+	if not Game.spend(spec.price, "Bought %s" % spec.display_name, {"spec": spec_id}, "buy_vehicle_%s" % spec_id):
 		return false
 	var color: Color = spec.colors[randi() % spec.colors.size()] if not spec.colors.is_empty() else Color.WHITE
 	var v := _make(spec_id, color)

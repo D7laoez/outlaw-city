@@ -65,9 +65,21 @@ func _ready() -> void:
 
 	_status = UIFactory.label("", 13, UIFactory.MUTED)
 	root.add_child(_status)
+	var actions := UIFactory.hbox(8)
+	var dealer := UIFactory.button("DEALERSHIP & PROPERTY", false, 44)
+	dealer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dealer.pressed.connect(func() -> void:
+		var ui := get_parent()
+		closed.emit()
+		if ui and ui.has_method("open_dealership"):
+			ui.call_deferred("open_dealership")
+	)
+	actions.add_child(dealer)
 	var close := UIFactory.button("CLOSE", true, 44)
+	close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	close.pressed.connect(func() -> void: closed.emit())
-	root.add_child(close)
+	actions.add_child(close)
+	root.add_child(actions)
 
 	if not Game.garage.active_uid.is_empty():
 		selected_uid = Game.garage.active_uid
@@ -176,12 +188,16 @@ func _diff(data: Dictionary) -> void:
 		)
 		take.disabled = spawned != null
 		actions.add_child(take)
-	actions.add_child(_action("SELL", func() -> void:
+	var sell_btn := _action("SELL", func() -> void:
 		if Game.garage.sell(uid):
 			selected_uid = Game.garage.active_uid
 			_set_status("Vehicle sold.", UIFactory.SUCCESS)
 		_rebuild()
-	))
+	)
+	if spawned != null and str(spawned.vehicle_uid) == uid:
+		sell_btn.disabled = true
+		sell_btn.tooltip_text = "Store the car before selling it."
+	actions.add_child(sell_btn)
 	_detail.add_child(actions)
 
 func _stat(parent: Control, label_text: String, value: String) -> void:

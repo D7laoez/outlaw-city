@@ -23,13 +23,13 @@ func _process(delta: float) -> void:
 	if _check_timer <= 0.0:
 		_check_timer = 1.0
 		_cleanup()
-	var level := Game.wanted.level
+	var level: int = Game.wanted.level
 	if level <= 0:
 		return
 	_spawn_timer -= delta
 	if _spawn_timer <= 0.0:
 		_spawn_timer = 4.0
-		var want := mini(level, 3)
+		var want: int = mini(Game.wanted.level, 3)
 		if units.size() < want:
 			_spawn_unit()
 
@@ -86,6 +86,7 @@ func _add_lightbar(v: Node) -> void:
 func _physics_process(_delta: float) -> void:
 	if player == null:
 		return
+	var any_close := false
 	for v in units:
 		if not is_instance_valid(v):
 			continue
@@ -103,13 +104,15 @@ func _physics_process(_delta: float) -> void:
 		if dist < 12.0:
 			throttle = 0.0
 			brake = 1.0
-			Game.wanted.set_seen(true)
-		elif dist > 90.0:
-			Game.wanted.set_seen(false)
+		if dist < 55.0:
+			any_close = true
 		v.set_ai_input(throttle, steer, brake)
+	# Aggregate line-of-sight once per tick: one far unit must not cancel a
+	# close pursuit, and one close unit must not cancel heat cooldown.
+	Game.wanted.set_seen(any_close)
 
 func _cleanup() -> void:
-	var keep := mini(Game.wanted.level, 3)
+	var keep: int = mini(Game.wanted.level, 3)
 	for i in range(units.size() - 1, -1, -1):
 		var v = units[i]
 		if not is_instance_valid(v) or keep == 0 or v.global_position.distance_to(player.global_position) > 420.0:

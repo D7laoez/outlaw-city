@@ -81,6 +81,9 @@ func _card(id: String, d: Dictionary, offer_start: bool) -> Control:
 	info.add_child(UIFactory.label(str(d.get("title", id)), 17, UIFactory.TEXT, HORIZONTAL_ALIGNMENT_LEFT, true))
 	info.add_child(UIFactory.label("%s  ·  %s" % [str(d.get("giver", "")), str(d.get("district", "")).to_upper()], 11, UIFactory.MUTED))
 	info.add_child(UIFactory.label(str(d.get("summary", "")), 13, UIFactory.MUTED))
+	var dialogue := str(d.get("dialogue", ""))
+	if dialogue != "":
+		info.add_child(UIFactory.label("“%s”" % dialogue, 12, Color("8f97a8")))
 	if Game.missions.is_active(id):
 		info.add_child(UIFactory.label("OBJECTIVE  %s" % Game.missions.objective_text(id), 13, UIFactory.TEXT))
 	var rewards: Dictionary = d.get("rewards", {})

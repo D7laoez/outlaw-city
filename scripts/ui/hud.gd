@@ -284,7 +284,9 @@ func _on_notification(text: String, kind: String) -> void:
 	tw.tween_property(holder, "modulate", Color(1, 1, 1, 0), 0.4)
 	tw.tween_callback(holder.queue_free)
 	while _toasts.get_child_count() > 5:
-		_toasts.get_child(0).queue_free()
+		var stale := _toasts.get_child(0)
+		_toasts.remove_child(stale)
+		stale.queue_free()
 
 func set_race_text(text: String, visible_state: bool) -> void:
 	if _race_panel:

@@ -219,6 +219,20 @@ func _rpc_request_purchase(kind: String, id: String) -> void:
 		_:
 			ok = false
 	_rpc_purchase_result.rpc_id(peer, ok, kind, id)
+	if ok:
+		_rpc_sync_state.rpc_id(peer, Game.money, Game.garage.to_dict(), Game.businesses.to_dict(), Game.properties.to_dict())
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_sync_state(wallet: int, garage: Dictionary, businesses: Dictionary, properties: Dictionary) -> void:
+	Game.money = maxi(0, wallet)
+	if typeof(garage) == TYPE_DICTIONARY:
+		Game.garage.from_dict(garage)
+	if typeof(businesses) == TYPE_DICTIONARY:
+		Game.businesses.from_dict(businesses)
+	if typeof(properties) == TYPE_DICTIONARY:
+		Game.properties.from_dict(properties)
+	EventBus.money_changed.emit(Game.money)
+	EventBus.notification.emit("Account synced from server.", "success")
 
 @rpc("authority", "call_remote", "reliable")
 func _rpc_purchase_result(ok: bool, kind: String, id: String) -> void:
@@ -251,6 +265,7 @@ func _rpc_state(pos: Vector3, rot_y: float, vehicle_uid: String) -> void:
 	_state_rates[id] = now
 	if pos.x < 0 or pos.x > 2600 or pos.z < 0 or pos.z > 2600 or pos.y < -10 or pos.y > 400:
 		return
+	EventBus.remote_state.emit(id, {"pos": pos, "rot": rot_y, "vehicle": vehicle_uid})
 	_relay_state(id, pos, rot_y, vehicle_uid)
 
 func _relay_state(id: int, pos: Vector3, rot_y: float, vehicle_uid: String) -> void:

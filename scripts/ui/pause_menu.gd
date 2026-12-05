@@ -30,6 +30,7 @@ func _ready() -> void:
 
 	_btn(v, "RESUME", func() -> void: ui.close_pause(), true)
 	_btn(v, "GARAGE", func() -> void: ui.open_garage())
+	_btn(v, "DEALERSHIP & PROPERTY", func() -> void: ui.open_dealership())
 	_btn(v, "BUSINESS & FINANCE", func() -> void: ui.open_business())
 	_btn(v, "CITY MAP", func() -> void: ui.open_map())
 	_btn(v, "MISSION JOURNAL", func() -> void: ui.open_journal())

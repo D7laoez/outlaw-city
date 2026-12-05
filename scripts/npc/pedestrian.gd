@@ -84,6 +84,12 @@ func _physics_process(delta: float) -> void:
 		return
 	if global_position.distance_to(manager.player.global_position) > 160.0:
 		return
+	# Distance LOD: distant walkers update at 1/2 or 1/3 rate.
+	var pdist := global_position.distance_to(manager.player.global_position)
+	if pdist > 110.0 and Engine.get_physics_frames() % 3 != 0:
+		return
+	if pdist > 60.0 and Engine.get_physics_frames() % 2 != 0:
+		return
 	var target_speed := speed
 	var target: Vector3
 	if flee > 0.0:

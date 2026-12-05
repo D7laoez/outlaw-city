@@ -61,6 +61,8 @@ func _process(delta: float) -> void:
 			if _hud_timer > 8.0:
 				state = State.IDLE
 				_clear_hud()
+				_dispose_ai()
+				_clear_rings()
 
 func start_race(id: String) -> bool:
 	if is_racing():
@@ -69,6 +71,10 @@ func start_race(id: String) -> bool:
 	var def = Data.race_def(id)
 	if def == null:
 		return false
+	# A finished race leaves its opponents and rings behind; clear them before
+	# a replay so nothing is duplicated.
+	_dispose_ai()
+	_clear_rings()
 	var now_vehicle = _active_player_vehicle()
 	if now_vehicle == null:
 		Game.notify("Get in your car before registering.", "error")
@@ -152,7 +158,7 @@ func _update_player() -> void:
 	if checkpoints.is_empty():
 		return
 	var target := checkpoints[player_index]
-	var dist := _player_vehicle.global_position.distance_to(target)
+	var dist: float = _player_vehicle.global_position.distance_to(target)
 	if dist < 17.0:
 		player_index += 1
 		if player_index >= checkpoints.size():
@@ -202,9 +208,9 @@ func _update_ai(delta: float) -> void:
 		if v.get_speed_kph() > 170.0 and absf(ang) < 0.3:
 			throttle = 0.55
 		# Avoid rear-ending other racers.
-		var ahead := v.global_position - v.global_transform.basis.z * 8.0
+		var ahead: Vector3 = v.global_position - v.global_transform.basis.z * 8.0
 		var q := PhysicsRayQueryParameters3D.create(v.global_position + Vector3.UP * 0.7, ahead + Vector3.UP * 0.7, 4 | 1)
-		var hit := v.get_world_3d().direct_space_state.intersect_ray(q)
+		var hit = v.get_world_3d().direct_space_state.intersect_ray(q)
 		if not hit.is_empty():
 			throttle = 0.0
 			brake = 0.8
@@ -214,7 +220,7 @@ func _player_progress() -> float:
 	if checkpoints.is_empty():
 		return 0.0
 	var target := checkpoints[player_index]
-	var dist := _player_vehicle.global_position.distance_to(target) if _player_vehicle else 100.0
+	var dist: float = _player_vehicle.global_position.distance_to(target) if _player_vehicle else 100.0
 	var frac := clampf(1.0 - dist / 200.0, 0.0, 1.0)
 	return player_lap * checkpoints.size() + player_index + frac
 
@@ -224,7 +230,7 @@ func _ai_progress(a: Dictionary) -> float:
 		return -100.0
 	var idx: int = a["index"]
 	var target: Vector3 = checkpoints[idx] if idx < checkpoints.size() else Vector3.ZERO
-	var dist := v.global_position.distance_to(target)
+	var dist: float = v.global_position.distance_to(target)
 	var frac := clampf(1.0 - dist / 200.0, 0.0, 1.0)
 	return int(a["lap"]) * checkpoints.size() + idx + frac
 
@@ -241,9 +247,6 @@ func _finish_race() -> void:
 	_hud_timer = 0.0
 	final_position = position_of_player()
 	var def = Data.race_def(race_id)
-	if _player_vehicle and is_instance_valid(_player_vehicle):
-		_player_vehicle.freeze = true
-	Game.add_stat("races_run")
 	if final_position == 1:
 		Game.add_stat("races_won")
 		var wins = Game.stats.get("race_wins", [])
@@ -339,15 +342,19 @@ func _active_player_vehicle() -> Node:
 func abort(reason := "Race aborted.") -> void:
 	if state == State.IDLE:
 		return
+	var failed_id := race_id
 	if _player_vehicle and is_instance_valid(_player_vehicle):
 		_player_vehicle.freeze = false
-	for a in _ai:
-		if is_instance_valid(a["node"]):
-			a["node"].queue_free()
-	_ai.clear()
+	_dispose_ai()
 	_clear_rings()
 	state = State.IDLE
 	race_id = ""
 	_clear_hud()
 	Game.notify(reason, "warning")
-	EventBus.race_failed.emit(race_id)
+	EventBus.race_failed.emit(failed_id)
+
+func _dispose_ai() -> void:
+	for a in _ai:
+		if is_instance_valid(a["node"]):
+			a["node"].queue_free()
+	_ai.clear()

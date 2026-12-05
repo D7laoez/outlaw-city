@@ -55,7 +55,7 @@ func _report(preset: int, res_text: String, frames: int) -> void:
 	for s in _samples:
 		total += s
 	var avg := total / float(_samples.size())
-	var p95 := sorted_samples[clampi(int(sorted_samples.size() * 0.95), 0, sorted_samples.size() - 1)]
+	var p95: float = sorted_samples[clampi(int(sorted_samples.size() * 0.95), 0, sorted_samples.size() - 1)]
 	var low_count := maxi(1, int(sorted_samples.size() * 0.01))
 	var low_total := 0.0
 	for i in range(sorted_samples.size() - low_count, sorted_samples.size()):

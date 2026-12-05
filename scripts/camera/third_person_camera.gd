@@ -42,7 +42,7 @@ func _ready() -> void:
 	_camera = Camera3D.new()
 	_camera.fov = 72.0
 	_camera.near = 0.08
-	_camera.far = 1200.0
+	_camera.far = Settings.view_distance
 	_arm.add_child(_camera)
 	_camera.current = true
 	_base_fov = Settings.fov
