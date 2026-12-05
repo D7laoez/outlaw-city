@@ -93,6 +93,8 @@ func build(layout: Dictionary) -> void:
 	_multimesh(self, _box, pole_mat, lamp_xforms, false)
 	_multimesh(self, _box, CityGenerator.lamp_material(), head_xforms, false)
 
+	_build_street_details(layout)
+
 	# Parks with trees.
 	var trunk_x: Array[Transform3D] = []
 	var leaf_x: Array[Transform3D] = []
@@ -130,6 +132,67 @@ func build(layout: Dictionary) -> void:
 		water.material_override = CityGenerator.water_material()
 		water.position = Vector3(2312.5, 0.03, origin.z + 250.0)
 		add_child(water)
+
+func _build_street_details(layout: Dictionary) -> void:
+	# Rooftop AC units, water tanks and antennas plus sidewalk furniture. All
+	# batched into a handful of MultiMeshes so the detail is nearly free.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("details_%d_%d" % [coord.x, coord.y])
+	var ac_x: Array[Transform3D] = []
+	var tank_x: Array[Transform3D] = []
+	var mast_x: Array[Transform3D] = []
+	for b in layout["buildings"]:
+		var pos: Vector3 = b["pos"]
+		var size: Vector3 = b["size"]
+		var roof := pos.y + size.y * 0.5
+		var slots := clampi(int(size.x * size.z / 260.0), 1, 3)
+		for k in slots:
+			var ox := rng.randf_range(-size.x * 0.28, size.x * 0.28)
+			var oz := rng.randf_range(-size.z * 0.28, size.z * 0.28)
+			var ac_size := Vector3(rng.randf_range(1.6, 2.6), rng.randf_range(0.55, 0.95), rng.randf_range(1.0, 1.8))
+			ac_x.append(Transform3D(Basis().scaled(ac_size), Vector3(pos.x + ox, roof + ac_size.y * 0.5 + 0.05, pos.z + oz)))
+		if size.y > 18.0 and rng.randf() < 0.7:
+			var tank_p := Vector3(pos.x + rng.randf_range(-size.x * 0.25, size.x * 0.25), roof + 1.3, pos.z + rng.randf_range(-size.z * 0.25, size.z * 0.25))
+			tank_x.append(Transform3D(Basis().scaled(Vector3(1.8, 2.2, 1.8)), tank_p))
+		if size.y > 30.0:
+			var mast_p := Vector3(pos.x, roof + 2.4, pos.z)
+			mast_x.append(Transform3D(Basis().scaled(Vector3(0.12, 4.8, 0.12)), mast_p))
+	# Benches, planters and bins along the sidewalk edges.
+	var bench_x: Array[Transform3D] = []
+	var planter_x: Array[Transform3D] = []
+	var bin_x: Array[Transform3D] = []
+	for s in layout["slabs"]:
+		var sp: Vector3 = s["pos"]
+		var ss: Vector3 = s["size"]
+		var top := sp.y + ss.y * 0.5
+		for side in [-1, 1]:
+			var bx: float = sp.x + side * ss.x * 0.36
+			for k in 2:
+				var bz := sp.z + (float(k) - 0.5) * ss.z * 0.45
+				bench_x.append(Transform3D(Basis().scaled(Vector3(0.62, 0.42, 1.85)), Vector3(bx, top + 0.21, bz)))
+			var px: float = sp.x + side * ss.x * 0.3
+			var pz := sp.z + rng.randf_range(-ss.z * 0.3, ss.z * 0.3)
+			planter_x.append(Transform3D(Basis().scaled(Vector3(0.95, 0.7, 0.95)), Vector3(px, top + 0.35, pz)))
+			bin_x.append(Transform3D(Basis().scaled(Vector3(0.55, 0.95, 0.55)), Vector3(sp.x + side * ss.x * 0.4, top + 0.47, sp.z + rng.randf_range(-ss.z * 0.35, ss.z * 0.35))))
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.32, 0.34, 0.36)
+	metal.roughness = 0.55
+	metal.metallic = 0.55
+	var tank_mat := StandardMaterial3D.new()
+	tank_mat.albedo_color = Color(0.38, 0.30, 0.22)
+	tank_mat.roughness = 0.9
+	var bench_mat := StandardMaterial3D.new()
+	bench_mat.albedo_color = Color(0.30, 0.21, 0.14)
+	bench_mat.roughness = 0.85
+	var planter_mat := StandardMaterial3D.new()
+	planter_mat.albedo_color = Color(0.22, 0.30, 0.20)
+	planter_mat.roughness = 0.95
+	_multimesh(self, _box, metal, ac_x, false)
+	_multimesh(self, _cyl, tank_mat, tank_x, false)
+	_multimesh(self, _cyl, metal, mast_x, false)
+	_multimesh(self, _box, bench_mat, bench_x, false)
+	_multimesh(self, _cyl, planter_mat, planter_x, false)
+	_multimesh(self, _cyl, metal, bin_x, false)
 
 func _multimesh(parent: Node3D, mesh: Mesh, material: Material, xforms: Array[Transform3D], use_colors := false, colors: Array[Color] = []) -> void:
 	if xforms.is_empty():

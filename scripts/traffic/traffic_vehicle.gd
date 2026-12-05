@@ -11,6 +11,9 @@ var active := false
 var _wheels: Array[MeshInstance3D] = []
 var _speed_now := 0.0
 var _body_mat: StandardMaterial3D
+var _body_vis: MeshInstance3D
+var _cabin_vis: MeshInstance3D
+var _car_model: Node3D
 
 func configure(color: Color, big := false) -> void:
 	_body_mat = StandardMaterial3D.new()
@@ -25,6 +28,7 @@ func configure(color: Color, big := false) -> void:
 	body.material_override = _body_mat
 	body.position.y = 0.65
 	add_child(body)
+	_body_vis = body
 	var cabin := MeshInstance3D.new()
 	var cm := BoxMesh.new()
 	cm.size = Vector3(1.55, 0.5, 2.0) * scale
@@ -36,6 +40,7 @@ func configure(color: Color, big := false) -> void:
 	cabin.material_override = glass
 	cabin.position = Vector3(0, 1.15, 0.1)
 	add_child(cabin)
+	_cabin_vis = cabin
 	var wheel_geo := CylinderMesh.new()
 	wheel_geo.top_radius = 0.32
 	wheel_geo.bottom_radius = 0.32
@@ -50,6 +55,51 @@ func configure(color: Color, big := false) -> void:
 		wheel.position = Vector3(w[0] * scale, 0.34, w[1] * scale)
 		add_child(wheel)
 		_wheels.append(wheel)
+	_build_car_model(scale, big)
+
+func _build_car_model(scale: float, big: bool) -> void:
+	var pool := ["van", "suv"] if big else ["sedan", "suv", "sedan-sports", "taxi"]
+	var model_id: String = pool[randi() % pool.size()]
+	var path := "res://assets/vehicles/kenney/%s.glb" % model_id
+	if not ResourceLoader.exists(path):
+		return
+	var model: Node3D = (load(path) as PackedScene).instantiate()
+	var bounds := _car_bounds(model)
+	model.rotation.y = PI
+	model.scale = Vector3(
+		(1.8 * scale) / maxf(bounds.size.x, 0.1),
+		1.0,
+		(4.2 * scale) / maxf(bounds.size.z, 0.1))
+	for child in model.get_children():
+		if child is MeshInstance3D and str(child.name).begins_with("wheel-"):
+			(child as MeshInstance3D).visible = false
+	add_child(model)
+	_car_model = model
+	if _body_vis:
+		_body_vis.visible = false
+	if _cabin_vis:
+		_cabin_vis.visible = false
+
+func _car_bounds(root: Node) -> AABB:
+	var total := AABB()
+	var first := true
+	for m in _car_meshes(root):
+		var a: AABB = m.get_aabb()
+		a.position += m.position
+		if first:
+			total = a
+			first = false
+		else:
+			total = total.merge(a)
+	return total if not first else AABB(Vector3.ZERO, Vector3.ONE)
+
+func _car_meshes(node: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	if node is MeshInstance3D:
+		out.append(node)
+	for child in node.get_children():
+		out.append_array(_car_meshes(child))
+	return out
 
 func _ready() -> void:
 	collision_layer = 16

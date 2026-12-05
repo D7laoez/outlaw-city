@@ -13,6 +13,10 @@ var speed := 1.35
 
 var _legs: Array[MeshInstance3D] = []
 var _phase := 0.0
+var _prim: Array[MeshInstance3D] = []
+var _char_model: Node3D
+var _anim: AnimationPlayer
+static var _char_lib: AnimationLibrary
 
 func _ready() -> void:
 	collision_layer = 8
@@ -41,6 +45,7 @@ func _build_visual() -> void:
 	torso.material_override = mat
 	torso.position.y = 1.08
 	add_child(torso)
+	_prim.append(torso)
 	var head := MeshInstance3D.new()
 	var hm := SphereMesh.new()
 	hm.radius = 0.16
@@ -52,6 +57,7 @@ func _build_visual() -> void:
 	head.material_override = skin
 	head.position.y = 1.72
 	add_child(head)
+	_prim.append(head)
 	var leg_mat := StandardMaterial3D.new()
 	leg_mat.albedo_color = Color(0.1, 0.11, 0.14)
 	for x in [-0.12, 0.12]:
@@ -63,6 +69,77 @@ func _build_visual() -> void:
 		leg.position = Vector3(x, 0.4, 0)
 		add_child(leg)
 		_legs.append(leg)
+		_prim.append(leg)
+	_build_character_model()
+
+func _build_character_model() -> void:
+	var names := ["character-medium", "character-feminine", "character-large", "character-small"]
+	var model_name: String = names[randi() % names.size()]
+	var path := "res://assets/characters/kenney/%s.glb" % model_name
+	if not ResourceLoader.exists(path):
+		return
+	var model: Node3D = (load(path) as PackedScene).instantiate()
+	var height := _tree_height(model)
+	model.scale = Vector3.ONE * (1.72 / maxf(height, 0.1))
+	model.rotation.y = PI
+	add_child(model)
+	for p in _prim:
+		p.visible = false
+	_char_model = model
+	_anim = AnimationPlayer.new()
+	model.add_child(_anim)
+	_anim.add_animation_library("", _character_library().duplicate(true))
+	if _anim.has_animation("Walk"):
+		_anim.play("Walk")
+		_anim.speed_scale = randf_range(0.9, 1.15)
+
+static func _character_library() -> AnimationLibrary:
+	if _char_lib != null:
+		return _char_lib
+	_char_lib = AnimationLibrary.new()
+	for anim_name in ["idle", "walk", "run"]:
+		var path := "res://assets/characters/kenney/%s.glb" % anim_name
+		if not ResourceLoader.exists(path):
+			continue
+		var src: Node = (load(path) as PackedScene).instantiate()
+		var ap := _find_ap(src)
+		if ap:
+			for clip in ap.get_animation_list():
+				if str(clip).begins_with("0"):
+					continue
+				_char_lib.add_animation(clip, ap.get_animation(clip).duplicate(true))
+		src.free()
+	return _char_lib
+
+static func _find_ap(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node
+	for child in node.get_children():
+		var found := _find_ap(child)
+		if found:
+			return found
+	return null
+
+static func _tree_height(root: Node) -> float:
+	var total := AABB()
+	var first := true
+	for m in _tree_meshes(root):
+		var a: AABB = m.get_aabb()
+		a.position += m.position
+		if first:
+			total = a
+			first = false
+		else:
+			total = total.merge(a)
+	return total.size.y if not first else 3.7
+
+static func _tree_meshes(node: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	if node is MeshInstance3D:
+		out.append(node)
+	for child in node.get_children():
+		out.append_array(_tree_meshes(child))
+	return out
 
 func activate(pos: Vector3, path: Array[Vector3], mgr: Node) -> void:
 	manager = mgr
@@ -114,6 +191,13 @@ func _physics_process(delta: float) -> void:
 	_phase += delta * target_speed * 5.0
 	_legs[0].rotation.x = sin(_phase) * 0.6
 	_legs[1].rotation.x = -sin(_phase) * 0.6
+	if _anim:
+		var want := "Run" if flee > 0.0 else "Walk"
+		if not _anim.has_animation(want):
+			want = "Walk"
+		if _anim.current_animation != want:
+			_anim.play(want, 0.2)
+		_anim.speed_scale = clampf(target_speed / (4.2 if flee > 0.0 else 1.35), 0.75, 1.5)
 
 func scare(threat_pos: Vector3) -> void:
 	threat = threat_pos

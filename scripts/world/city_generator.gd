@@ -119,13 +119,26 @@ static func building_material() -> StandardMaterial3D:
 	_building_mat.albedo_texture = _window_texture()
 	_building_mat.vertex_color_use_as_albedo = true
 	_building_mat.uv1_triplanar = true
-	_building_mat.uv1_scale = Vector3(0.075, 0.055, 0.075)
-	_building_mat.roughness = 0.72
+	_building_mat.uv1_scale = Vector3(0.12, 0.08, 0.12)
+	_building_mat.roughness = 1.0
 	_building_mat.metallic = 0.12
+	var n := _tex("res://assets/textures/polyhaven/rectangular_facade_tiles_nor_gl_2k.jpg")
+	if n:
+		_building_mat.normal_texture = n
+		_building_mat.normal_enabled = true
+		_building_mat.normal_scale = 0.55
+	var r := _tex("res://assets/textures/polyhaven/rectangular_facade_tiles_rough_2k.jpg")
+	if r:
+		_building_mat.roughness_texture = r
 	_building_mat.emission_enabled = true
 	_building_mat.emission = Color(0.55, 0.42, 0.25)
 	_building_mat.emission_energy_multiplier = 0.12
 	return _building_mat
+
+static func _tex(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return null
 
 static func _window_texture() -> ImageTexture:
 	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
@@ -148,6 +161,21 @@ static func road_material() -> StandardMaterial3D:
 	_road_mat.albedo_color = Color(0.10, 0.105, 0.12)
 	_road_mat.roughness = 0.86
 	_road_mat.metallic = 0.05
+	var diff := _tex("res://assets/textures/polyhaven/asphalt_01_diff_2k.jpg")
+	if diff:
+		_road_mat.albedo_texture = diff
+		_road_mat.albedo_color = Color.WHITE
+		_road_mat.uv1_triplanar = true
+		_road_mat.uv1_scale = Vector3(0.16, 0.16, 0.16)
+		_road_mat.roughness = 1.0
+		var n := _tex("res://assets/textures/polyhaven/asphalt_01_nor_gl_2k.jpg")
+		if n:
+			_road_mat.normal_texture = n
+			_road_mat.normal_enabled = true
+			_road_mat.normal_scale = 0.7
+		var r := _tex("res://assets/textures/polyhaven/asphalt_01_rough_2k.jpg")
+		if r:
+			_road_mat.roughness_texture = r
 	return _road_mat
 
 static func walk_material() -> StandardMaterial3D:
@@ -156,6 +184,21 @@ static func walk_material() -> StandardMaterial3D:
 	_walk_mat = StandardMaterial3D.new()
 	_walk_mat.albedo_color = Color(0.34, 0.34, 0.35)
 	_walk_mat.roughness = 0.95
+	var diff := _tex("res://assets/textures/polyhaven/concrete_pavement_02_diff_2k.jpg")
+	if diff:
+		_walk_mat.albedo_texture = diff
+		_walk_mat.albedo_color = Color.WHITE
+		_walk_mat.uv1_triplanar = true
+		_walk_mat.uv1_scale = Vector3(0.25, 0.25, 0.25)
+		_walk_mat.roughness = 1.0
+		var n := _tex("res://assets/textures/polyhaven/concrete_pavement_02_nor_gl_2k.jpg")
+		if n:
+			_walk_mat.normal_texture = n
+			_walk_mat.normal_enabled = true
+			_walk_mat.normal_scale = 0.8
+		var r := _tex("res://assets/textures/polyhaven/concrete_pavement_02_rough_2k.jpg")
+		if r:
+			_walk_mat.roughness_texture = r
 	return _walk_mat
 
 static func lamp_material() -> StandardMaterial3D:

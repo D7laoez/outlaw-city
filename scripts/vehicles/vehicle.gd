@@ -28,6 +28,9 @@ var _engine_audio: AudioStreamPlayer3D
 var _night := false
 var _headlights: Array[SpotLight3D] = []
 var _chassis: MeshInstance3D
+var _cabin_mesh: MeshInstance3D
+var _car_model: Node3D
+var _light_meshes: Array[MeshInstance3D] = []
 var _wheel_root: Node3D
 var _body_mat: StandardMaterial3D
 var _ai_input := {"throttle": 0.0, "steer": 0.0, "brake": 0.0}
@@ -53,6 +56,7 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	_build_visual()
 	_build_wheels()
+	_build_car_model()
 	_build_audio()
 	if spec and spec.display_name != "":
 		name = spec.display_name
@@ -82,6 +86,7 @@ func _build_visual() -> void:
 	add_child(_chassis)
 
 	var cabin_mesh := MeshInstance3D.new()
+	_cabin_mesh = cabin_mesh
 	var cab := BoxMesh.new()
 	cab.size = cabin
 	cabin_mesh.mesh = cab
@@ -113,6 +118,7 @@ func _build_visual() -> void:
 		lamp.material_override = head_mat
 		lamp.position = Vector3(side * size.x * 0.32, 0.05, -size.z * 0.5 - 0.01)
 		add_child(lamp)
+		_light_meshes.append(lamp)
 
 		var tail := MeshInstance3D.new()
 		var tb := BoxMesh.new()
@@ -121,6 +127,7 @@ func _build_visual() -> void:
 		tail.material_override = tail_mat
 		tail.position = Vector3(side * size.x * 0.32, 0.05, size.z * 0.5 + 0.01)
 		add_child(tail)
+		_light_meshes.append(tail)
 
 		var spot := SpotLight3D.new()
 		spot.position = Vector3(side * size.x * 0.3, 0.05, -size.z * 0.52)
@@ -131,6 +138,77 @@ func _build_visual() -> void:
 		spot.shadow_enabled = false
 		add_child(spot)
 		_headlights.append(spot)
+
+func _build_car_model() -> void:
+	if spec == null:
+		return
+	var model_id := "sedan"
+	match spec.klass:
+		"sports", "muscle", "coupe":
+			model_id = "sedan-sports"
+		"super", "hyper":
+			model_id = "race"
+		"suv", "pickup", "offroad":
+			model_id = "suv"
+		"van":
+			model_id = "van"
+		_:
+			model_id = "sedan"
+	var path := "res://assets/vehicles/kenney/%s.glb" % model_id
+	if not ResourceLoader.exists(path):
+		return
+	var scene: PackedScene = load(path)
+	var model: Node3D = scene.instantiate()
+	var bounds := _scene_bounds(model)
+	model.name = "KenneyBody"
+	model.rotation.y = PI
+	model.position.y = -1.02
+	model.scale = Vector3(
+		spec.body_size.x / maxf(bounds.size.x, 0.1),
+		1.0,
+		spec.body_size.z / maxf(bounds.size.z, 0.1))
+	for child in model.get_children():
+		if child is MeshInstance3D and str(child.name).begins_with("wheel-"):
+			(child as MeshInstance3D).visible = false
+	var body_node := model.get_node_or_null("body") as MeshInstance3D
+	if body_node:
+		var src_mat := body_node.get_active_material(0)
+		if src_mat is StandardMaterial3D:
+			var tinted: StandardMaterial3D = (src_mat as StandardMaterial3D).duplicate()
+			tinted.albedo_color = paint
+			body_node.material_override = tinted
+	add_child(model)
+	_car_model = model
+	# The textured model replaces the primitive body/cabin/lamp geometry.
+	if _chassis:
+		_chassis.visible = false
+	if _cabin_mesh:
+		_cabin_mesh.visible = false
+	for lamp in _light_meshes:
+		lamp.visible = false
+
+func _scene_bounds(root: Node) -> AABB:
+	var total := AABB()
+	var first := true
+	for m in _mesh_children(root):
+		var a: AABB = m.get_aabb()
+		a.position += m.position
+		if first:
+			total = a
+			first = false
+		else:
+			total = total.merge(a)
+	if first:
+		return AABB(Vector3.ZERO, Vector3.ONE)
+	return total
+
+func _mesh_children(node: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	if node is MeshInstance3D:
+		out.append(node)
+	for child in node.get_children():
+		out.append_array(_mesh_children(child))
+	return out
 
 func _build_wheels() -> void:
 	_wheel_root = Node3D.new()

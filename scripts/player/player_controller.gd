@@ -27,6 +27,8 @@ var _anim_phase := 0.0
 var _interaction_target: Node = null
 var _prompt_text := ""
 var _capsule: CollisionShape3D
+var _char_model: Node3D
+var _char_ap: AnimationPlayer
 
 func _ready() -> void:
 	add_to_group("player")
@@ -35,6 +37,7 @@ func _ready() -> void:
 	floor_max_angle = deg_to_rad(50)
 	floor_snap_length = 0.35
 	_build_body()
+	_build_character_model()
 	camera = ThirdPersonCamera.new()
 	camera.name = "CameraRig"
 	camera.setup(self)
@@ -120,6 +123,55 @@ func _build_body() -> void:
 	_arm_r.position = Vector3(0.42, 1.2, 0)
 	_visual.add_child(_arm_r)
 
+func _build_character_model() -> void:
+	var model_path := "res://assets/characters/kenney/character-medium.glb"
+	if not ResourceLoader.exists(model_path):
+		return
+	var scene: PackedScene = load(model_path)
+	var model: Node3D = scene.instantiate()
+	model.name = "CharacterMedium"
+	model.scale = Vector3.ONE * 0.46
+	model.rotation.y = PI
+	_visual.add_child(model)
+	# Hide the primitive stand-in geometry; keep it as a fallback if the model
+	# ever fails to import.
+	for child in _visual.get_children():
+		if child != model and child is MeshInstance3D:
+			(child as MeshInstance3D).visible = false
+	_char_model = model
+	_char_ap = AnimationPlayer.new()
+	_char_ap.name = "CharacterAnimations"
+	model.add_child(_char_ap)
+	var lib := AnimationLibrary.new()
+	for anim_name in ["idle", "walk", "run", "jump"]:
+		var path := "res://assets/characters/kenney/%s.glb" % anim_name
+		if not ResourceLoader.exists(path):
+			continue
+		var src_scene: PackedScene = load(path)
+		var src: Node = src_scene.instantiate()
+		var src_ap := _find_animation_player(src)
+		if src_ap:
+			for clip in src_ap.get_animation_list():
+				if str(clip).begins_with("0"):
+					continue
+				var anim: Animation = src_ap.get_animation(clip).duplicate(true)
+				if str(clip) == "Jump":
+					anim.loop_mode = Animation.LOOP_NONE
+				lib.add_animation(clip, anim)
+		src.free()
+	_char_ap.add_animation_library("", lib)
+	if _char_ap.has_animation("Idle"):
+		_char_ap.play("Idle")
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found:
+			return found
+	return null
+
 func _physics_process(delta: float) -> void:
 	if current_vehicle != null:
 		return
@@ -171,6 +223,9 @@ func _update_animation(delta: float, moving: bool, sprinting: bool) -> void:
 			new_state = "WALK"
 	if new_state != move_state:
 		move_state = new_state
+	if _char_ap and _char_ap.has_animation("Idle"):
+		_update_model_animation(sprinting)
+		return
 	var stride := 0.0
 	match move_state:
 		"WALK": stride = 5.0
@@ -191,6 +246,24 @@ func _update_animation(delta: float, moving: bool, sprinting: bool) -> void:
 		_arm_l.rotation.x = -0.6
 		_arm_r.rotation.x = -0.6
 	_body_mesh.rotation.x = lerp(_body_mesh.rotation.x, 0.06 if move_state == "SPRINT" else 0.0, delta * 6.0)
+
+func _update_model_animation(sprinting: bool) -> void:
+	_visual.position.y = 0.0
+	var want := "Idle"
+	match move_state:
+		"WALK": want = "Walk"
+		"RUN", "SPRINT": want = "Run"
+		"JUMP": want = "Jump"
+	if not _char_ap.has_animation(want):
+		want = "Idle"
+	if _char_ap.current_animation != want:
+		_char_ap.play(want, 0.18)
+	if want == "Walk":
+		_char_ap.speed_scale = clampf(speed / 4.2, 0.7, 1.35)
+	elif want == "Run":
+		_char_ap.speed_scale = clampf(speed / (9.4 if sprinting else 6.4), 0.8, 1.4)
+	else:
+		_char_ap.speed_scale = 1.0
 
 func _update_interaction() -> void:
 	var target: Node = null

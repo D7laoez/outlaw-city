@@ -30,8 +30,27 @@ verified them at runtime.
 | Audio (11 original WAVs) | IMPLEMENTED — NOT TESTED | Assets import; `AudioMgr` wiring exists; no automated audio assertion |
 | Multiplayer (ENet) | IMPLEMENTED — TESTED (localhost two-process) | 2 players, chat delivered, client CONNECTED with a 2-player list. Cross-machine NOT TESTED |
 | Windows export | TESTED — NEEDS POLISH | `build/OutlawCity.exe` exists and boots headless; no windowed or clean-machine launch |
-| Visual quality | NOT VERIFIED | Captures exist, but no visual QA pass |
+| Visual quality | TESTED — NEEDS POLISH | `MaterialProbe` binds Poly Haven PBR maps; `CharacterProbe` drives the Kenney skinned model with a copied AnimationLibrary and proves bone motion. Human visual QA is still missing |
+| Third-party assets | COMPLETE — VERIFIED | CC0 Poly Haven textures (3 sets) + Kenney Car Kit / Animated Characters imported; `MaterialProbe` + `CharacterProbe` PASS; licence rows recorded in `ASSET_MANIFEST.md` |
 | RTX 4060 / 60 FPS at 1080p | NOT MEASURED | 1080p on this iGPU is 24.0 FPS; target hardware has not run |
+
+## Assets & credits
+
+Only CC0 assets from the publishers' own sites are bundled:
+
+* **Poly Haven** — `asphalt_01`, `concrete_pavement_02`,
+  `rectangular_facade_tiles` (2K PBR maps): https://polyhaven.com (CC0).
+* **Kenney** — *Animated Characters Protagonists 1.2* and *Car Kit 3.1*:
+  https://kenney.nl (CC0). Credit given as a courtesy:
+  “Characters and vehicles by Kenney (www.kenney.nl)”.
+
+The player is a rigged Kenney character with idle/walk/run/jump clips; pedestrians
+use four body variants with walk/run clips; player, AI and traffic cars use eight
+Kenney bodies, with paint tinting on the player car. Roads, sidewalks and facades
+use the Poly Haven PBR sets. Everything else remains procedural project code.
+Mixamo, Freesound, Fab and itch.io were not used because they require an account
+or API token; no credentials were entered. Full licence table:
+`Documentation/ASSET_MANIFEST.md`.
 
 ## Run
 
@@ -61,20 +80,24 @@ G="/d/Tools/Godot/Godot_v4.7.2-stable_win64_console.exe"
 "$G" --headless --path . --quit-after 12000 res://tests/integration/SystemsTest.tscn
 "$G" --headless --path . --quit-after 12000 res://tests/integration/DrivingTest.tscn
 "$G" --headless --path . --quit-after 9000  res://tests/integration/UiSmoke.tscn
+"$G" --headless --path . --quit-after 3000  res://tests/integration/CharacterProbe.tscn
+"$G" --headless --path . --quit-after 3000  res://tests/integration/MaterialProbe.tscn
 ```
 
 Last run on this machine (2026-12-05):
 
 | Suite | Result |
 |---|---|
-| ParseCheck | **PARSE_OK: 61, PARSE_FAIL: 0**, exit 0 |
+| ParseCheck | **PARSE_OK: 64, PARSE_FAIL: 0**, exit 0 |
 | Unit tests | **56 passed / 0 failed**, exit 0 |
 | PropertyTest | **16 passed / 0 failed**, exit 0 |
 | WorldSmoke | **33 passed / 0 failed**, exit 0 |
 | WorldExtra | **52 passed / 0 failed**, exit 0 |
 | SystemsTest | **19 passed / 0 failed**, exit 0 |
-| DrivingTest | **18 passed / 0 failed**, exit 0 (0→100 km/h 14.21 s) |
+| DrivingTest | **18 passed / 0 failed**, exit 0 (0→100 km/h 14.20 s) |
 | UiSmoke | **29 passed / 0 failed**, exit 0 |
+| CharacterProbe | **PASS** — model + AnimationLibrary, bone moves on Run |
+| MaterialProbe | **PASS** — Poly Haven albedo/normal/roughness bound |
 
 `--quit-after` is an outer guard; each runner prints its own summary and exits
 non-zero on failure.
@@ -112,8 +135,8 @@ Benchmark command:
 "$G" --headless --path . --export-release "Windows Desktop" build/OutlawCity.exe
 ```
 
-`build/OutlawCity.exe` is 110,182,456 bytes (≈105 MB), built 2026-12-05 13:18.
-Boot check:
+`build/OutlawCity.exe` is **148,997,400 bytes (≈142 MB)**, rebuilt 2026-12-05
+14:29 with the PBR textures and Kenney models embedded. Boot check:
 
 ```bash
 ./build/OutlawCity.exe --headless --quit-after 90   # exit 0

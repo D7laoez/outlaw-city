@@ -1,5 +1,48 @@
 # CHANGELOG — OUTLAW CITY
 
+## Session 4 — 2026-12-05 (CC0 visual asset pass)
+
+### Added
+
+* **Poly Haven PBR surface set** (CC0, 2K): `asphalt_01` (albedo/normal/
+  roughness) on every road plane, `concrete_pavement_02` on sidewalk slabs, and
+  `rectangular_facade_tiles` normal/roughness on building facades. Materials fall
+  back to the original flat colours if a map is missing.
+* **Kenney Animated Characters Protagonists 1.2** (CC0): rigged medium,
+  feminine, large and small characters; idle/walk/run/jump GLB clips are copied
+  into a runtime `AnimationLibrary`. The player uses the medium body; the 30
+  pooled pedestrians use all four variants with distance/velocity-driven
+  walk/run playback. Primitive bodies remain as a hidden fallback.
+* **Kenney Car Kit 3.1** (CC0): eight bodies (sedan, sedan-sports, SUV, van,
+  taxi, police, race, hatchback) are selected by `VehicleSpec.klass`. Player car
+  paint tints the model body; traffic cars pick sedan/SUV/sports/taxi/van models.
+* **Building and sidewalk detail**: batched rooftop AC units, water tanks and
+  antennas, plus benches, planters and bins along every block. Six extra
+  `MultiMeshInstance3D` draws per sector, no per-object nodes.
+* **Asset probes**: `CharacterProbe` (model, four clips, bone motion on Run) and
+  `MaterialProbe` (road/walk/facade maps bound). Both pass.
+
+### Fixed
+
+* `AnimationPlayer` has no `add_animation` in Godot 4 — the character loader now
+  builds an `AnimationLibrary` and calls `add_animation_library("", lib)`.
+* Type-inference errors in `sector_builder.gd` (`side` loop is Variant) fixed
+  with explicit `float` locals; `ParseCheck` is 64/0 again.
+
+### Licence / scope notes
+
+* All imported assets are CC0; source URL, author, file path and usage are in
+  `Documentation/ASSET_MANIFEST.md`, notices in `THIRD_PARTY_NOTICES.md`.
+* Mixamo, Freesound, Fab and itch.io were not used: they need an account/login
+  or an API token, and no credential was entered. Poly Haven and Kenney were
+  downloaded from the publishers' own endpoints/API.
+* No new performance run was made in this session; the 44.9 FPS / 24.0 FPS
+  figures predate the added skinned characters and traffic models. A fresh
+  windowed benchmark is still required before claiming the 1080p target.
+* Windows export rebuilt at 14:29: `build/OutlawCity.exe`, **148,997,400
+  bytes** (was 110,182,456); headless boot exit 0 and the dedicated-server
+  argument still prints `listening on port 7801`.
+
 ## Session 3 — 2026-12-05 (multi-agent verification + hardening)
 
 ### Fixed (from the read-only audit)

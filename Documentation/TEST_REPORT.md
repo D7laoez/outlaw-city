@@ -1,6 +1,6 @@
 # TEST REPORT — OUTLAW CITY
 
-Last run: **2026-12-05** (Session 3). Engine: Godot 4.7.2-stable.
+Last run: **2026-12-05** (Session 4). Engine: Godot 4.7.2-stable.
 Machine: i7-1065G7 / Intel Iris Plus / 16 GB / Windows 10.
 Project: `D:\OUTLAW_CITY`.
 
@@ -15,25 +15,39 @@ GODOT="/d/Tools/Godot/Godot_v4.7.2-stable_win64_console.exe"
 
 | # | Command | Exit | Result |
 |---|---------|------|--------|
-| 1 | `"$GODOT" --headless --path . --quit-after 3000 res://tests/unit/ParseCheck.tscn` | 0 | **PARSE_OK: 61, PARSE_FAIL: 0** |
+| 1 | `"$GODOT" --headless --path . --quit-after 3000 res://tests/unit/ParseCheck.tscn` | 0 | **PARSE_OK: 64, PARSE_FAIL: 0** |
 | 2 | `"$GODOT" --headless --path . --quit-after 3000 res://tests/unit/TestRunner.tscn` | 0 | **56 passed, 0 failed** |
 | 3 | `"$GODOT" --headless --path . --quit-after 3000 res://tests/unit/PropertyTest.tscn` | 0 | **16 passed, 0 failed** |
 | 4 | `"$GODOT" --headless --path . --quit-after 9000 res://tests/integration/WorldSmoke.tscn` | 0 | **33 passed, 0 failed** |
 | 5 | `"$GODOT" --headless --path . --quit-after 12000 res://tests/integration/WorldExtra.tscn` | 0 | **52 passed, 0 failed** |
 | 6 | `"$GODOT" --headless --path . --quit-after 12000 res://tests/integration/SystemsTest.tscn` | 0 | **19 passed, 0 failed** |
-| 7 | `"$GODOT" --headless --path . --quit-after 12000 res://tests/integration/DrivingTest.tscn` | 0 | **18 passed, 0 failed** (0→100: 14.21 s) |
+| 7 | `"$GODOT" --headless --path . --quit-after 12000 res://tests/integration/DrivingTest.tscn` | 0 | **18 passed, 0 failed** (0→100: 14.20 s) |
 | 8 | `"$GODOT" --headless --path . --quit-after 9000 res://tests/integration/UiSmoke.tscn` | 0 | **29 passed, 0 failed** |
-| 9 | `"$GODOT" --headless --path . res://tests/multiplayer/MpServer.tscn` (terminal 1) + `MpClient.tscn` (terminal 2) | 0 | **PASS** — localhost, see evidence below |
-| 10 | `./build/OutlawCity.exe --headless --quit-after 90` | 0 | exported build boots; no fatal errors |
+| 9 | `"$GODOT" --headless --path . res://tests/integration/CharacterProbe.tscn` | 0 | **PASS** — 4 clips, Run bone delta 0.217 |
+| 10 | `"$GODOT" --headless --path . res://tests/integration/MaterialProbe.tscn` | 0 | **PASS** — road/walk/facade textures bound |
+| 11 | `"$GODOT" --headless --path . res://tests/multiplayer/MpServer.tscn` (terminal 1) + `MpClient.tscn` (terminal 2) | 0 | **PASS** — localhost, see evidence below |
+| 12 | `./build/OutlawCity.exe --headless --quit-after 90` | 0 | exported build boots; no fatal errors |
 
 **223 assertions** across the seven headless suites, all passing on this
-machine. ParseCheck currently loads **61 scripts / 0 failures**.
+machine, plus **two asset probes**. ParseCheck currently loads **64 scripts / 0
+failures**.
 
 `--quit-after` is an outer guard only: every runner prints its own
 `=== RESULT: n passed, m failed ===` summary and calls `quit(1)` on failure,
 and the integration runners have internal watchdogs that fail the run if it
 stalls. A pass therefore means the assertions ran, not merely that the process
 started.
+
+## Asset integration (`tests/integration/CharacterProbe.gd`, `MaterialProbe.gd`)
+
+| Probe | Evidence |
+|---|---|
+| CharacterProbe | Kenney `character-medium.glb` loads; `AnimationLibrary` exposes `Idle`, `Jump`, `Run`, `Walk`; playing `Run` moves bone 1 by 0.217 world units in 0.45 s |
+| MaterialProbe | `CityGenerator.road_material()` has the asphalt diffuse + normal maps; `walk_material()` has the concrete diffuse; `building_material()` has the facade normal; all three paths are imported |
+
+The Poly Haven sets and both Kenney packs are CC0; licence rows and source URLs
+are in `Documentation/ASSET_MANIFEST.md`. No human visual QA or fresh
+windowed performance run has been performed since these assets were added.
 
 ## Unit coverage (`tests/unit/TestRunner.gd`) — 56 assertions
 
